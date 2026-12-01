@@ -32,8 +32,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 
-import app.models  # noqa: E402,F401  (registra as tabelas)
-from app.database import Base, engine  # noqa: E402
+import app.infrastructure.database.models  # noqa: E402,F401  (registra as tabelas)
+from app.infrastructure.database.session import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from tests import factories  # noqa: E402
 

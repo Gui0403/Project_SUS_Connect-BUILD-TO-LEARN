@@ -21,8 +21,6 @@ class Settings:
     jwt_algorithm: str
     access_token_expire_minutes: int
     refresh_token_expire_days: int
-    max_failed_logins: int
-    lockout_minutes: int
     first_admin_email: str | None
     first_admin_password: str | None
     exam_storage_dir: str
@@ -36,8 +34,6 @@ settings = Settings(
         os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "15")
     ),
     refresh_token_expire_days=int(os.environ.get("REFRESH_TOKEN_EXPIRE_DAYS", "7")),
-    max_failed_logins=5,
-    lockout_minutes=15,
     first_admin_email=os.environ.get("FIRST_ADMIN_EMAIL"),
     first_admin_password=os.environ.get("FIRST_ADMIN_PASSWORD"),
     exam_storage_dir=os.environ.get("EXAM_STORAGE_DIR", "/data/exams"),

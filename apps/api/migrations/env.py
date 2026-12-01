@@ -2,8 +2,8 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.config import settings
-from app.database import Base
-import app.models  # noqa: F401  (registra as tabelas em Base.metadata)
+from app.infrastructure.database.session import Base
+import app.infrastructure.database.models  # noqa: F401  (registra as tabelas em Base.metadata)
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))

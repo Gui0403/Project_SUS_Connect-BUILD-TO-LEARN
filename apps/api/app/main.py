@@ -2,10 +2,21 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.database import engine
-from app.routers import appointments, auth, doctors, exams, medical_records, patients, users
+from app.api.errors import register_error_handlers
+from app.infrastructure.database.session import engine
+from app.api.routers import (
+    appointments,
+    audit_logs,
+    auth,
+    doctors,
+    exams,
+    medical_records,
+    patients,
+    users,
+)
 
 app = FastAPI(title="SUS Connect API", version="0.1.0")
+register_error_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,6 +33,7 @@ app.include_router(patients.router, prefix=API_PREFIX)
 app.include_router(appointments.router, prefix=API_PREFIX)
 app.include_router(medical_records.router, prefix=API_PREFIX)
 app.include_router(exams.router, prefix=API_PREFIX)
+app.include_router(audit_logs.router, prefix=API_PREFIX)
 
 
 @app.get("/health")

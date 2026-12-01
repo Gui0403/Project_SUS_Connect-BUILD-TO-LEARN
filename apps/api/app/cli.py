@@ -1,5 +1,6 @@
 """Comandos de linha: `python -m app.cli create-admin`.
 
+É uma raiz de composição, como o main.py: pode conhecer todas as camadas e ligá-las.
 `create_user` também é usada pelos testes para criar contas sem passar pela API.
 """
 
@@ -7,12 +8,14 @@ import argparse
 import sys
 import uuid
 
-from sqlalchemy import select
-
+from app.application.user_service import UserService
 from app.config import settings
-from app.database import SessionLocal
-from app.models import Role, User
-from app.security import hash_password
+from app.domain.user import Role, UserData, normalize_email
+from app.infrastructure.database.doctor_repository import SqlAlchemyDoctorRepository
+from app.infrastructure.database.session import SessionLocal
+from app.infrastructure.database.unit_of_work import SqlAlchemyUnitOfWork
+from app.infrastructure.database.user_repository import SqlAlchemyUserRepository
+from app.infrastructure.security import Argon2PasswordHasher
 
 
 def create_user(
@@ -23,18 +26,24 @@ def create_user(
     full_name: str | None = None,
     must_change_password: bool = False,
 ) -> str:
-    role_value = Role(role).value
+    role_value = Role(role)
     with SessionLocal() as db:
-        user = User(
-            email=email.strip().lower(),
-            password_hash=hash_password(password),
-            full_name=full_name or f"System {role_value.title()}",
-            role=role_value,
-            doctor_id=uuid.UUID(str(doctor_id)) if doctor_id else None,
-            must_change_password=must_change_password,
+        service = UserService(
+            SqlAlchemyUserRepository(db),
+            SqlAlchemyDoctorRepository(db),
+            Argon2PasswordHasher(),
+            SqlAlchemyUnitOfWork(db),
         )
-        db.add(user)
-        db.commit()
+        user = service.create(
+            UserData(
+                email=email,
+                password=password,
+                full_name=full_name or f"System {role_value.value.title()}",
+                role=role_value,
+                doctor_id=uuid.UUID(str(doctor_id)) if doctor_id else None,
+                must_change_password=must_change_password,
+            )
+        )
         return str(user.id)
 
 
@@ -45,14 +54,9 @@ def create_admin() -> int:
             "Defina FIRST_ADMIN_EMAIL e FIRST_ADMIN_PASSWORD no .env", file=sys.stderr
         )
         return 1
-    if len(password) < 10:
-        print(
-            "FIRST_ADMIN_PASSWORD precisa ter pelo menos 10 caracteres", file=sys.stderr
-        )
-        return 1
     with SessionLocal() as db:
         if (
-            db.scalar(select(User.id).where(User.email == email.strip().lower()))
+            SqlAlchemyUserRepository(db).find_by_email(normalize_email(email))
             is not None
         ):
             print(f"Já existe um usuário com o e-mail {email}. Nada a fazer.")
