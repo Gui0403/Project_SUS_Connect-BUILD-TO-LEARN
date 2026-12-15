@@ -10,6 +10,7 @@ from app.application.actor import Actor
 from app.application.appointment_service import AppointmentService
 from app.application.audit_service import AuditService
 from app.application.auth_service import AuthService
+from app.application.dashboard_service import DashboardService
 from app.application.doctor_service import DoctorService
 from app.application.exam_service import ExamService
 from app.application.medical_record_service import MedicalRecordService
@@ -84,6 +85,10 @@ def get_exam_service(
         storage,
         SqlAlchemyUnitOfWork(db),
     )
+
+
+def get_dashboard_service(db: Session = Depends(get_db)) -> DashboardService:
+    return DashboardService(SqlAlchemyPatientRepository(db), SqlAlchemyAppointmentRepository(db))
 
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:

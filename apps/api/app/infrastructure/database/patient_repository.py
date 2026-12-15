@@ -88,3 +88,8 @@ class SqlAlchemyPatientRepository:
             stmt.order_by(PatientModel.full_name, PatientModel.id).limit(limit).offset(offset)
         ).all()
         return [_to_entity(r) for r in rows], total
+
+    def count(self, active: bool) -> int:
+        return self._session.scalar(
+            select(func.count()).select_from(PatientModel).where(PatientModel.active == active)
+        )

@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from app.domain.appointment import Appointment
+from app.domain.appointment import Appointment, AppointmentStatus
 from app.domain.audit import AuditLog
 from app.domain.doctor import Doctor
 from app.domain.errors import AuthenticationError, ConflictError
@@ -43,6 +43,9 @@ class InMemoryPatientRepository:
                 or (len(digits) == 11 and p.cpf == digits)
             ]
         return items[offset : offset + limit], len(items)
+
+    def count(self, active):
+        return sum(1 for p in self.items.values() if p.active == active)
 
 
 class InMemoryDoctorRepository:
@@ -108,6 +111,19 @@ class InMemoryAppointmentRepository:
         if status is not None:
             items = [a for a in items if a.status == status]
         return items[offset : offset + limit], len(items)
+
+    def count_by_status(self):
+        counts = {status: 0 for status in AppointmentStatus}
+        for appointment in self.items.values():
+            counts[appointment.status] += 1
+        return counts
+
+    def count_upcoming(self, now):
+        return sum(
+            1
+            for a in self.items.values()
+            if a.status == AppointmentStatus.SCHEDULED and a.scheduled_at >= now
+        )
 
 
 class InMemoryMedicalRecordRepository:

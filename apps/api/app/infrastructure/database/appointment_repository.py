@@ -1,6 +1,7 @@
 """Implementação do AppointmentRepository com SQLAlchemy."""
 
 import uuid
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -73,3 +74,22 @@ class SqlAlchemyAppointmentRepository:
             .offset(offset)
         ).all()
         return [_to_entity(r) for r in rows], total
+
+    def count_by_status(self) -> dict[AppointmentStatus, int]:
+        rows = self._session.execute(
+            select(AppointmentModel.status, func.count()).group_by(AppointmentModel.status)
+        ).all()
+        counts = {status: 0 for status in AppointmentStatus}  # zera os que não existem no banco
+        for status, total in rows:
+            counts[AppointmentStatus(status)] = total
+        return counts
+
+    def count_upcoming(self, now: datetime) -> int:
+        return self._session.scalar(
+            select(func.count())
+            .select_from(AppointmentModel)
+            .where(
+                AppointmentModel.status == AppointmentStatus.SCHEDULED.value,
+                AppointmentModel.scheduled_at >= now,
+            )
+        )

@@ -27,6 +27,8 @@ class PatientRepository(Protocol):
         self, query: str | None, limit: int, offset: int
     ) -> tuple[list[Patient], int]: ...
 
+    def count(self, active: bool) -> int: ...
+
 
 class DoctorRepository(Protocol):
     def get(self, doctor_id: uuid.UUID) -> Doctor | None: ...
@@ -57,6 +59,10 @@ class AppointmentRepository(Protocol):
         limit: int,
         offset: int,
     ) -> tuple[list[Appointment], int]: ...
+
+    def count_by_status(self) -> dict[AppointmentStatus, int]: ...
+
+    def count_upcoming(self, now: datetime) -> int: ...
 
 
 class MedicalRecordRepository(Protocol):

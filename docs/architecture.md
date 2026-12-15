@@ -413,6 +413,7 @@ Estas convenções são o **contrato** que os testes do Dia 3 verificam.
 | ADR-10 | RBAC com 3 papéis e deny-by-default | Simples de entender, testar e auditar |
 | ADR-11 | `ADMIN` sem acesso a dados clínicos | Menor privilégio: quem administra não precisa ver prontuários |
 | ADR-12 | API versionada em `/api/v1`; a API é o produto e o frontend é um cliente | Permite novos clientes (portal do paciente, app) sem quebrar os existentes |
+| ADR-13 | Painel com contagens agregadas em `GET /api/v1/dashboard/summary`, sem leitura individual e sem registro de auditoria de leitura | Painel sem expor dado clínico; as contagens são calculadas no banco, não no frontend |
 
 ## 12. Decisões em aberto
 
@@ -433,7 +434,6 @@ A API é o produto e o `apps/web` é o primeiro cliente (profissionais). Um segu
 | Verificação de identidade | Confirmar que a pessoa é dona do CPF (gov.br) | Fluxo novo; nenhuma rota atual muda |
 | Recuperação de senha | Redefinição por e-mail ou SMS | Fluxo novo; hoje o ADMIN redefine |
 | Rate limiting | Limite de requisições por usuário e IP | Middleware novo |
-| Resumo do dashboard | `GET /api/v1/dashboard/summary` (no MVP, o dashboard usa o `total` das listagens paginadas) | Rota nova |
 | CORS configurável | Lista de origens permitidas por variável de ambiente | Troca em um único arquivo |
 | Cliente de origem no AuditLog | Coluna `client` (ex.: `professional-web`) | Coluna nova |
 

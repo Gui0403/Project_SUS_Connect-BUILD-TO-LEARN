@@ -225,3 +225,21 @@ class AuditLogOut(BaseModel):
     patient_id: Optional[uuid.UUID]
     occurred_at: datetime
     ip_address: Optional[str]
+
+
+# ---------------------------------------------------------------- dashboard
+class PatientCountsOut(BaseModel):
+    active: int
+    inactive: int
+
+
+class AppointmentCountsOut(BaseModel):
+    scheduled: int
+    completed: int
+    cancelled: int
+    upcoming: int
+
+
+class DashboardOut(BaseModel):
+    patients: PatientCountsOut
+    appointments: AppointmentCountsOut

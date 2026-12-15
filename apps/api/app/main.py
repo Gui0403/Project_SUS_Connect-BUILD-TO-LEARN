@@ -8,6 +8,7 @@ from app.api.routers import (
     appointments,
     audit_logs,
     auth,
+    dashboard,
     doctors,
     exams,
     medical_records,
@@ -34,6 +35,7 @@ app.include_router(appointments.router, prefix=API_PREFIX)
 app.include_router(medical_records.router, prefix=API_PREFIX)
 app.include_router(exams.router, prefix=API_PREFIX)
 app.include_router(audit_logs.router, prefix=API_PREFIX)
+app.include_router(dashboard.router, prefix=API_PREFIX)
 
 
 @app.get("/health")
