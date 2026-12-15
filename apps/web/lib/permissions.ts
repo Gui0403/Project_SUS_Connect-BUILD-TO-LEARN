@@ -2,13 +2,31 @@
 // redirecionar telas: quem decide de verdade é a API, que nega por padrão.
 import type { Role } from "./types";
 
-export type Action = "dashboard.view" | "patients.read" | "patients.write" | "patients.deactivate";
+export type Action =
+  | "dashboard.view"
+  | "patients.read"
+  | "patients.write"
+  | "patients.deactivate"
+  | "appointments.read"
+  | "appointments.write"
+  | "appointments.complete"
+  | "records.read"
+  | "records.write"
+  | "exams.attach"
+  | "exams.read";
 
 const MATRIX: Record<Action, Role[]> = {
   "dashboard.view": ["ADMIN", "DOCTOR", "RECEPTIONIST"],
   "patients.read": ["DOCTOR", "RECEPTIONIST"],
   "patients.write": ["DOCTOR", "RECEPTIONIST"],
   "patients.deactivate": ["RECEPTIONIST"],
+  "appointments.read": ["DOCTOR", "RECEPTIONIST"],
+  "appointments.write": ["DOCTOR", "RECEPTIONIST"],
+  "appointments.complete": ["DOCTOR"],
+  "records.read": ["DOCTOR"],
+  "records.write": ["DOCTOR"],
+  "exams.attach": ["DOCTOR", "RECEPTIONIST"],
+  "exams.read": ["DOCTOR"],
 };
 
 export function can(role: Role, action: Action): boolean {

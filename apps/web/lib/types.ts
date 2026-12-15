@@ -48,3 +48,55 @@ export type DashboardSummary = {
     patients: { active: number; inactive: number };
     appointments: { scheduled: number; completed: number; cancelled: number; upcoming: number };
 };
+
+export type AppointmentStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED";
+
+export type Appointment = {
+  id: string;
+  patient_id: string;
+  doctor_id: string;
+  scheduled_at: string; // ISO 8601 em UTC
+  status: AppointmentStatus;
+  reason: string;
+};
+
+export type Doctor = {
+  id: string;
+  full_name: string;
+  license_number: string;
+  license_state: string;
+  specialty: string;
+  active: boolean;
+};
+
+export type Addendum = {
+  id: string;
+  author_id: string;
+  text: string;
+  created_at: string;
+};
+
+export type MedicalRecord = {
+  id: string;
+  appointment_id: string;
+  patient_id: string;
+  anamnesis: string;
+  diagnosis: string;
+  cid10_code: string | null;
+  conduct: string;
+  created_at: string;
+  addenda: Addendum[];
+};
+
+export type Exam = {
+  id: string;
+  patient_id: string;
+  appointment_id: string | null;
+  name: string;
+  performed_at: string; // AAAA-MM-DD
+  file_name: string;
+  content_type: string;
+  size_bytes: number;
+  sha256: string;
+  created_at: string;
+};

@@ -22,4 +22,21 @@ describe("permissões da interface (espelho da API)", () => {
     expect(can("RECEPTIONIST", "patients.deactivate")).toBe(true);
     expect(can("DOCTOR", "patients.deactivate")).toBe(false);
   });
+
+  it("recepção agenda, mas só o médico conclui atendimento", () => {
+    expect(can("RECEPTIONIST", "appointments.write")).toBe(true);
+    expect(can("RECEPTIONIST", "appointments.complete")).toBe(false);
+    expect(can("DOCTOR", "appointments.complete")).toBe(true);
+  });
+
+  it("prontuário é só do médico", () => {
+    expect(can("DOCTOR", "records.write")).toBe(true);
+    expect(can("RECEPTIONIST", "records.read")).toBe(false);
+  });
+
+  it("recepção anexa exame, mas não vê exame", () => {
+    expect(can("RECEPTIONIST", "exams.attach")).toBe(true);
+    expect(can("RECEPTIONIST", "exams.read")).toBe(false);
+    expect(can("DOCTOR", "exams.read")).toBe(true);
+  });
 });

@@ -11,6 +11,21 @@ import { can } from "@/lib/permissions";
 import type { Patient } from "@/lib/types";
 import { isUuid } from "@/lib/uuid";
 import { deactivatePatientAction } from "../actions";
+import { PatientHistory } from "@/components/patients/patient-history";
+import { namesById } from "@/lib/lookup";
+import type { Appointment, Exam, Page, Role } from "@/lib/types";
+
+/** Últimos atendimentos e exames do paciente. Exames só entram para quem pode lê-los (médico). */
+async function loadHistory(patientId: string, role: Role) {
+  const [appointments, exams] = await Promise.all([
+    apiFetch<Page<Appointment>>("/appointments", { query: { patient_id: patientId, limit: 5, offset: 0 } }),
+    can(role, "exams.read")
+      ? apiFetch<Page<Exam>>(`/patients/${patientId}/exams`, { query: { limit: 5, offset: 0 } })
+      : Promise.resolve(null),
+  ]);
+  const doctorNames = await namesById("doctors", appointments.items.map((a) => a.doctor_id));
+  return { appointments: appointments.items, doctorNames, exams: exams ? exams.items : null };
+}
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
@@ -41,6 +56,8 @@ export default async function PacienteDetalhePage({
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
+
+  const history = await loadHistory(patient.id, user.role);
 
   const age = ageFromBirthDate(patient.birth_date);
   const address = patient.address
@@ -106,11 +123,12 @@ export default async function PacienteDetalhePage({
         </dl>
       </Card>
 
-      <Card title="Histórico clínico">
-        <p className="text-sm text-slate-600">
-          Atendimentos, exames, vacinas e prescrições deste paciente chegam na próxima fatia do frontend.
-        </p>
-      </Card>
+      <PatientHistory
+        patientId={patient.id}
+        appointments={history.appointments}
+        doctorNames={history.doctorNames}
+        exams={history.exams}
+      />
     </div>
   );
 }
