@@ -13,28 +13,40 @@ import { can } from "@/lib/permissions";
 import type { Patient } from "@/lib/types";
 import { isUuid } from "@/lib/uuid";
 import { deactivatePatientAction, reactivatePatientAction } from "../actions";
-import { PatientHistory } from "@/components/patients/patient-history";
+import { PatientTimeline } from "@/components/patients/patient-timeline";
+import { buildTimeline } from "@/lib/patient-timeline";
 import { namesById } from "@/lib/lookup";
-import type { Appointment, Exam, Page, Role, Vaccine } from "@/lib/types";
+import type { Appointment, Exam, Page, Prescription, Role, Vaccine } from "@/lib/types";
 
-/** Últimos atendimentos e exames do paciente. Exames só entram para quem pode lê-los (médico). */
-async function loadHistory(patientId: string, role: Role) {
-  const [appointments, exams, vaccines] = await Promise.all([
-    apiFetch<Page<Appointment>>("/appointments", { query: { patient_id: patientId, limit: 5, offset: 0 } }),
+/** Registros do paciente para a linha do tempo. Cada tipo só é buscado se o papel pode vê-lo. */
+async function loadTimeline(patientId: string, role: Role) {
+  const [appointments, exams, vaccines, prescriptions] = await Promise.all([
+    apiFetch<Page<Appointment>>("/appointments", { query: { patient_id: patientId, limit: 50, offset: 0 } }),
     can(role, "exams.read")
-      ? apiFetch<Page<Exam>>(`/patients/${patientId}/exams`, { query: { limit: 5, offset: 0 } })
+      ? apiFetch<Page<Exam>>(`/patients/${patientId}/exams`, { query: { limit: 50, offset: 0 } })
       : Promise.resolve(null),
     can(role, "vaccines.read")
-      ? apiFetch<Page<Vaccine>>(`/patients/${patientId}/vaccines`, { query: { limit: 5, offset: 0 } })
+      ? apiFetch<Page<Vaccine>>(`/patients/${patientId}/vaccines`, { query: { limit: 50, offset: 0 } })
+      : Promise.resolve(null),
+    can(role, "prescriptions.read")
+      ? apiFetch<Page<Prescription>>(`/patients/${patientId}/prescriptions`, { query: { limit: 50, offset: 0 } })
       : Promise.resolve(null),
   ]);
   const doctorNames = await namesById("doctors", appointments.items.map((a) => a.doctor_id));
-  return {
+  const events = buildTimeline({
     appointments: appointments.items,
-    doctorNames,
     exams: exams ? exams.items : null,
     vaccines: vaccines ? vaccines.items : null,
-  };
+    prescriptions: prescriptions ? prescriptions.items : null,
+    doctorNames,
+  });
+
+  const actions = [
+    ...(can(role, "exams.read") ? [{ label: "Gerenciar exames", href: `/pacientes/${patientId}/exames` }] : []),
+    ...(can(role, "vaccines.read") ? [{ label: "Gerenciar vacinas", href: `/pacientes/${patientId}/vacinas` }] : []),
+    ...(can(role, "prescriptions.read") ? [{ label: "Ver prescrições", href: `/pacientes/${patientId}/prescricoes` }] : []),
+  ];
+  return { events, actions };
 }
 
 type SearchParams = { [key: string]: string | string[] | undefined };
@@ -67,7 +79,7 @@ export default async function PacienteDetalhePage({
     throw error;
   }
 
-  const history = await loadHistory(patient.id, user.role);
+  const timeline = await loadTimeline(patient.id, user.role);
 
   const age = ageFromBirthDate(patient.birth_date);
   const address = patient.address
@@ -145,13 +157,7 @@ export default async function PacienteDetalhePage({
         </dl>
       </Card>
 
-      <PatientHistory
-        patientId={patient.id}
-        appointments={history.appointments}
-        doctorNames={history.doctorNames}
-        vaccines={history.vaccines}
-        exams={history.exams}
-      />
+      <PatientTimeline events={timeline.events} actions={timeline.actions} />
     </div>
   );
 }
