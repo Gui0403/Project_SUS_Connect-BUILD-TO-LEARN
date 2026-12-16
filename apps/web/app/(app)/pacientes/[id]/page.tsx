@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
+import { ActiveBadge } from "@/components/ui/active-badge";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -84,13 +86,9 @@ export default async function PacienteDetalhePage({
             / {patient.full_name}
           </p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">{patient.full_name}</h1>
-          <p className="mt-1 text-sm">
-            {patient.active ? (
-              <span className="font-medium text-emerald-700">Ativo</span>
-            ) : (
-              <span className="font-medium text-slate-600">Inativo</span>
-            )}
-          </p>
+          <div className="mt-2">
+            <ActiveBadge active={patient.active} />
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -104,9 +102,12 @@ export default async function PacienteDetalhePage({
           ) : null}
           {can(user.role, "patients.deactivate") && patient.active ? (
             <form action={deactivatePatientAction.bind(null, patient.id)}>
-              <Button type="submit" variant="danger">
-                Desativar paciente
-              </Button>
+              <ConfirmButton
+                label="Desativar paciente"
+                title="Desativar este paciente?"
+                description="O cadastro e o histórico continuam guardados. O paciente deixa de receber atendimentos novos."
+                confirmLabel="Desativar"
+              />
             </form>
           ) : null}
         </div>

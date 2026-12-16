@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cancelAppointmentAction, completeAppointmentAction } from "../actions";
 import { StatusBadge } from "@/components/appointments/status-badge";
 import { Alert } from "@/components/ui/alert";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -52,7 +53,7 @@ export default async function AtendimentoDetalhePage({
   const canEdit = can(user.role, "appointments.write") && isScheduled;
   const canComplete = can(user.role, "appointments.complete") && isScheduled && isDoctorOfAppointment;
   const canCancel = can(user.role, "appointments.write") && isScheduled;
-  const canSeeRecord = can(user.role, "records.read") && isDoctorOfAppointment;
+  const canSeeRecord = can(user.role, "records.read");
   const canPrescribe = can(user.role, "prescriptions.write") && isScheduled && isDoctorOfAppointment;
   const erro = firstParam(searchParams.erro);
 
@@ -95,7 +96,7 @@ export default async function AtendimentoDetalhePage({
             href={`/atendimentos/${appointment.id}/prontuario`}
             className="inline-flex items-center rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
           >
-            {record ? "Ver prontuário" : "Registrar prontuário"}
+            {record ? "Ver prontuário" : isDoctorOfAppointment && isScheduled ? "Registrar prontuário" : "Ver prontuário"}
           </Link>
         ) : null}
         {canPrescribe ? (
@@ -108,14 +109,23 @@ export default async function AtendimentoDetalhePage({
         ) : null}
         {canComplete ? (
           <form action={completeAppointmentAction.bind(null, appointment.id)}>
-            <Button type="submit">Concluir atendimento</Button>
+            <ConfirmButton
+              label="Concluir atendimento"
+              title="Concluir este atendimento?"
+              description="Depois de concluído, o atendimento não pode ser cancelado nem editado."
+              confirmLabel="Concluir"
+              variant="primary"
+            />
           </form>
         ) : null}
         {canCancel ? (
           <form action={cancelAppointmentAction.bind(null, appointment.id)}>
-            <Button type="submit" variant="danger">
-              Cancelar
-            </Button>
+            <ConfirmButton
+              label="Cancelar"
+              title="Cancelar este atendimento?"
+              description="O atendimento fica marcado como cancelado. Essa ação não pode ser desfeita pela tela."
+              confirmLabel="Cancelar atendimento"
+            />
           </form>
         ) : null}
       </div>

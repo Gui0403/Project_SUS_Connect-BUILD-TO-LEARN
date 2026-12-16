@@ -20,6 +20,7 @@ type SearchParams = { [key: string]: string | string[] | undefined };
 export default async function ProntuarioPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   if (!isUuid(params.id)) notFound();
   const user = await getCurrentUser();
+  // Matriz (architecture.md, 7.4): ver prontuário é de todo médico; registrar e adendar é só do dono.
   if (!can(user.role, "records.read")) redirect("/atendimentos");
 
   let appointment: Appointment;
@@ -29,15 +30,13 @@ export default async function ProntuarioPage({ params, searchParams }: { params:
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
-  // Só o médico do atendimento acessa o prontuário (a API também confere; aqui evitamos a tela vazia).
-  if (user.doctor_id !== appointment.doctor_id) redirect(`/atendimentos/${appointment.id}`);
 
   const record = await apiFetch<MedicalRecord>(`/appointments/${appointment.id}/medical-record`).catch((error) => {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   });
+  const isOwner = user.doctor_id === appointment.doctor_id;
   const erro = firstParam(searchParams.erro);
-  const canWrite = can(user.role, "records.write");
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -53,6 +52,10 @@ export default async function ProntuarioPage({ params, searchParams }: { params:
 
       {record ? (
         <>
+          {!isOwner ? (
+            <Alert tone="info">Você está lendo o prontuário de outro médico. Somente o médico do atendimento pode alterá-lo.</Alert>
+          ) : null}
+
           <Card className="space-y-4">
             <Section title="Anamnese" text={record.anamnesis} />
             <Section title="Diagnóstico" text={record.diagnosis} />
@@ -77,7 +80,7 @@ export default async function ProntuarioPage({ params, searchParams }: { params:
                 ))}
               </ul>
             )}
-            {canWrite ? (
+            {isOwner ? (
               <form action={addAddendumAction.bind(null, appointment.id, record.id)} className="space-y-3">
                 <TextArea label="Novo adendo" name="text" rows={3} maxLength={5000} required />
                 <div className="flex justify-end">
@@ -87,6 +90,8 @@ export default async function ProntuarioPage({ params, searchParams }: { params:
             ) : null}
           </Card>
         </>
+      ) : !isOwner ? (
+        <Alert tone="info">Este atendimento ainda não tem prontuário registrado.</Alert>
       ) : appointment.status !== "SCHEDULED" ? (
         <Alert tone="info">
           Este atendimento não está mais agendado. Prontuários só podem ser registrados em atendimentos agendados.

@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { API_URL } from "./env";
+import { forbiddenDestination } from "./access";
 import { messageFromDetail } from "./messages";
 import { ACCESS_COOKIE } from "./session";
 
@@ -30,14 +31,12 @@ export function forwardedForHeader(): Record<string, string> {
     return value ? { "X-Forwarded-For": value } : {};
 }
 
-async function toApiError(response: Response): Promise<ApiError> {
-    let detail: unknown = undefined;
+async function readDetail(response: Response): Promise<unknown> {
     try {
-        detail = ((await response.json()) as { detail?: unknown }).detail;
+        return ((await response.json()) as { detail?: unknown }).detail;
     } catch {
-        // resposta sem corpo JSON: cai na mensagem padrão
+        return undefined; // resposta sem corpo JSON
     }
-    return new ApiError(response.status, messageFromDetail(detail));
 }
 
 /**
@@ -66,7 +65,12 @@ export async function apiFetch<T>(path: string, options: Options = {}): Promise<
     const response = await fetch(url, { method: options.method ?? "GET", headers: requestHeaders, body, cache: "no-store" });
 
     if (response.status === 401) redirect("/session/expired");
-    if (!response.ok) throw await toApiError(response);
+    if (!response.ok) {
+        const detail = await readDetail(response);
+        // 403 não é erro de formulário: a API negou e a tela de acesso negado (ou a troca de senha) assume.
+        if (response.status === 403) redirect(forbiddenDestination(detail));
+        throw new ApiError(response.status, messageFromDetail(detail));
+    }
     if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
 }
