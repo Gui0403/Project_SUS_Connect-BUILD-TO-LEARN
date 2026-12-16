@@ -39,6 +39,7 @@ const MESSAGES: Record<string, string> = {
     "Password must differ from email": "A senha deve ser diferente do e-mail.",
     "Patient cannot be changed": "O paciente do atendimento não pode ser alterado.",
     "Patient is deactivated": "Este paciente está desativado.",
+    "Patient is already active": "Este paciente já está ativo.",
     "Patient not found": "Paciente não encontrado.",
     "Reason is required": "Informe o motivo.",
     "Refresh token not found": "Sessão não encontrada. Entre novamente.",

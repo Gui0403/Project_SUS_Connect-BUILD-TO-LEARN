@@ -7,6 +7,7 @@ export type Action =
   | "patients.read"
   | "patients.write"
   | "patients.deactivate"
+  | "patients.reactivate"
   | "appointments.read"
   | "appointments.write"
   | "appointments.complete"
@@ -24,6 +25,7 @@ const MATRIX: Record<Action, Role[]> = {
   "patients.read": ["DOCTOR", "RECEPTIONIST"],
   "patients.write": ["DOCTOR", "RECEPTIONIST"],
   "patients.deactivate": ["RECEPTIONIST"],
+  "patients.reactivate": ["RECEPTIONIST"],
   "appointments.read": ["DOCTOR", "RECEPTIONIST"],
   "appointments.write": ["DOCTOR", "RECEPTIONIST"],
   "appointments.complete": ["DOCTOR"],

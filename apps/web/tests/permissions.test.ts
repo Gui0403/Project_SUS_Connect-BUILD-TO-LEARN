@@ -56,3 +56,11 @@ describe("permissões de vacinas e prescrições (só médico)", () => {
         }
     });
 });
+
+describe("reativar paciente", () => {
+    it("só a recepção reativa paciente (matriz 7.4)", () => {
+        expect(can("RECEPTIONIST", "patients.reactivate")).toBe(true);
+        expect(can("DOCTOR", "patients.reactivate")).toBe(false);
+        expect(can("ADMIN", "patients.reactivate")).toBe(false);
+    });
+});

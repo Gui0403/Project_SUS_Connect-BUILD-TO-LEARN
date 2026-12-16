@@ -12,7 +12,7 @@ import { firstParam } from "@/lib/pagination";
 import { can } from "@/lib/permissions";
 import type { Patient } from "@/lib/types";
 import { isUuid } from "@/lib/uuid";
-import { deactivatePatientAction } from "../actions";
+import { deactivatePatientAction, reactivatePatientAction } from "../actions";
 import { PatientHistory } from "@/components/patients/patient-history";
 import { namesById } from "@/lib/lookup";
 import type { Appointment, Exam, Page, Role, Vaccine } from "@/lib/types";
@@ -74,6 +74,7 @@ export default async function PacienteDetalhePage({
     ? `${patient.address.street}, ${patient.address.number} — ${patient.address.district}, ${patient.address.city}/${patient.address.state} · CEP ${formatZip(patient.address.zip_code)}`
     : null;
   const error = firstParam(searchParams.erro);
+  const reativado = firstParam(searchParams.reativado) === "1";
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -100,6 +101,17 @@ export default async function PacienteDetalhePage({
               Editar
             </Link>
           ) : null}
+          {can(user.role, "patients.reactivate") && !patient.active ? (
+            <form action={reactivatePatientAction.bind(null, patient.id)}>
+              <ConfirmButton
+                label="Reativar paciente"
+                title="Reativar este paciente?"
+                description="Ele volta a poder receber atendimentos. O histórico já estava guardado."
+                confirmLabel="Reativar"
+                variant="primary"
+              />
+            </form>
+          ) : null}
           {can(user.role, "patients.deactivate") && patient.active ? (
             <form action={deactivatePatientAction.bind(null, patient.id)}>
               <ConfirmButton
@@ -114,6 +126,7 @@ export default async function PacienteDetalhePage({
       </div>
 
       {error ? <Alert tone="error">{error}</Alert> : null}
+      {reativado ? <Alert tone="success">Paciente reativado. Ele volta a receber atendimentos.</Alert> : null}
 
       <Card title="Dados pessoais">
         <dl className="grid gap-5 md:grid-cols-3">

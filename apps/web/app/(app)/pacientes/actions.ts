@@ -64,3 +64,18 @@ export async function deactivatePatientAction(patientId: string): Promise<void> 
   }
   redirect("/pacientes?desativado=1");
 }
+
+export async function reactivatePatientAction(patientId: string): Promise<void> {
+  if (!isUuid(patientId)) redirect("/pacientes");
+
+  try {
+    await apiFetch<unknown>(`/patients/${patientId}/reactivate`, { method: "POST" });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      redirect(`/pacientes/${patientId}?erro=${encodeURIComponent(error.message)}`);
+    }
+    throw error;
+  }
+  redirect(`/pacientes/${patientId}?reativado=1`);
+}
+
