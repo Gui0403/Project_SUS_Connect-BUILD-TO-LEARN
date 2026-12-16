@@ -6,25 +6,34 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
+import { type PatientSituacao, apiActiveParam, parsePatientSituacao } from "@/lib/dashboard-links";
 import { ageFromBirthDate, formatCpf } from "@/lib/format";
-import { PAGE_SIZE, firstParam, offsetFor, pageCount, parsePage, rangeLabel } from "@/lib/pagination";
+import { PAGE_SIZE, firstParam, listHref, offsetFor, pageCount, parsePage, rangeLabel } from "@/lib/pagination";
 import { can } from "@/lib/permissions";
 import type { Page, Patient } from "@/lib/types";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
+
+const SITUACOES: Array<{ value: PatientSituacao; label: string }> = [
+  { value: "todos", label: "Todos" },
+  { value: "ativos", label: "Ativos" },
+  { value: "inativos", label: "Inativos" },
+];
 
 export default async function PacientesPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await getCurrentUser();
   if (!can(user.role, "patients.read")) redirect("/");
 
   const q = (firstParam(searchParams.q) ?? "").trim();
+  const situacao = parsePatientSituacao(firstParam(searchParams.situacao));
   const page = parsePage(firstParam(searchParams.page));
   const data = await apiFetch<Page<Patient>>("/patients", {
-    query: { q, limit: PAGE_SIZE, offset: offsetFor(page) },
+    query: { q, active: apiActiveParam(situacao), limit: PAGE_SIZE, offset: offsetFor(page) },
   });
   const pages = pageCount(data.total);
   const canWrite = can(user.role, "patients.write");
   const deactivated = firstParam(searchParams.desativado) === "1";
+  const filtroSituacao = situacao === "todos" ? undefined : situacao;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -46,6 +55,7 @@ export default async function PacientesPage({ searchParams }: { searchParams: Se
       {deactivated ? <Alert tone="success">Paciente desativado.</Alert> : null}
 
       <form method="get" action="/pacientes" role="search" className="flex gap-2">
+        {filtroSituacao ? <input type="hidden" name="situacao" value={filtroSituacao} /> : null}
         <input
           name="q"
           defaultValue={q}
@@ -57,6 +67,24 @@ export default async function PacientesPage({ searchParams }: { searchParams: Se
           Buscar
         </Button>
       </form>
+
+      <nav aria-label="Filtrar por situação" className="flex flex-wrap gap-2">
+        {SITUACOES.map((item) => {
+          const active = item.value === situacao;
+          return (
+            <Link
+              key={item.value}
+              href={listHref("/pacientes", { q, situacao: item.value === "todos" ? undefined : item.value }, 1)}
+              aria-current={active ? "page" : undefined}
+              className={`rounded-full px-3 py-1 text-sm font-medium ${
+                active ? "bg-teal-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50"
+              }`}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
 
       <Card className="overflow-x-auto p-0">
         <table className="min-w-full divide-y divide-slate-200 text-sm">
@@ -73,7 +101,11 @@ export default async function PacientesPage({ searchParams }: { searchParams: Se
             {data.items.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                  {q ? "Nenhum paciente encontrado para esta busca." : "Nenhum paciente cadastrado ainda."}
+                  {q
+                    ? "Nenhum paciente encontrado para esta busca."
+                    : situacao !== "todos"
+                      ? "Nenhum paciente encontrado para este filtro."
+                      : "Nenhum paciente cadastrado ainda."}
                 </td>
               </tr>
             ) : (
@@ -108,7 +140,7 @@ export default async function PacientesPage({ searchParams }: { searchParams: Se
         </table>
       </Card>
 
-      <PaginationNav base="/pacientes" params={{ q }} page={page} pages={pages} />
+      <PaginationNav base="/pacientes" params={{ q, situacao: filtroSituacao }} page={page} pages={pages} />
     </div>
   );
 }

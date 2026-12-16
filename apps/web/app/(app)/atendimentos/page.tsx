@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
+import { type AppointmentFiltro, appointmentsHref, upcomingSince } from "@/lib/dashboard-links";
 import { formatClinicDateTime } from "@/lib/datetime";
 import { namesById } from "@/lib/lookup";
 import { PAGE_SIZE, firstParam, offsetFor, pageCount, parsePage, rangeLabel } from "@/lib/pagination";
@@ -14,25 +15,42 @@ import type { Appointment, AppointmentStatus, Page } from "@/lib/types";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-const FILTERS: Array<{ value: AppointmentStatus | "ALL"; label: string }> = [
-  { value: "ALL", label: "Todos" },
-  { value: "SCHEDULED", label: "Agendados" },
-  { value: "COMPLETED", label: "Concluídos" },
-  { value: "CANCELLED", label: "Cancelados" },
+const FILTERS: Array<{ value: AppointmentFiltro; label: string }> = [
+  { value: "todos", label: "Todos" },
+  { value: "agendados", label: "Agendados" },
+  { value: "proximos", label: "Próximos" },
+  { value: "concluidos", label: "Concluídos" },
+  { value: "cancelados", label: "Cancelados" },
 ];
 
-function parseStatus(value: string | undefined): AppointmentStatus | "ALL" {
-  return FILTERS.some((f) => f.value === value) ? (value as AppointmentStatus | "ALL") : "ALL";
+const STATUS_OF: Partial<Record<AppointmentFiltro, AppointmentStatus>> = {
+  agendados: "SCHEDULED",
+  proximos: "SCHEDULED",
+  concluidos: "COMPLETED",
+  cancelados: "CANCELLED",
+};
+
+function parseFiltro(status: string | undefined, proximos: string | undefined): AppointmentFiltro {
+  if (proximos === "1") return "proximos";
+  if (status === "SCHEDULED") return "agendados";
+  if (status === "COMPLETED") return "concluidos";
+  if (status === "CANCELLED") return "cancelados";
+  return "todos";
 }
 
 export default async function AtendimentosPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await getCurrentUser();
   if (!can(user.role, "appointments.read")) redirect("/");
 
-  const status = parseStatus(firstParam(searchParams.status));
+  const filtro = parseFiltro(firstParam(searchParams.status), firstParam(searchParams.proximos));
   const page = parsePage(firstParam(searchParams.page));
   const data = await apiFetch<Page<Appointment>>("/appointments", {
-    query: { status: status === "ALL" ? undefined : status, limit: PAGE_SIZE, offset: offsetFor(page) },
+    query: {
+      status: STATUS_OF[filtro],
+      scheduled_from: upcomingSince(filtro === "proximos", new Date()),
+      limit: PAGE_SIZE,
+      offset: offsetFor(page),
+    },
   });
 
   const [patientNames, doctorNames] = await Promise.all([
@@ -61,11 +79,11 @@ export default async function AtendimentosPage({ searchParams }: { searchParams:
 
       <nav aria-label="Filtrar por situação" className="flex flex-wrap gap-2">
         {FILTERS.map((filter) => {
-          const active = filter.value === status;
+          const active = filter.value === filtro;
           return (
             <Link
               key={filter.value}
-              href={filter.value === "ALL" ? "/atendimentos" : `/atendimentos?status=${filter.value}`}
+              href={appointmentsHref(filter.value)}
               aria-current={active ? "page" : undefined}
               className={`rounded-full px-3 py-1 text-sm font-medium ${
                 active ? "bg-teal-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50"
@@ -118,7 +136,7 @@ export default async function AtendimentosPage({ searchParams }: { searchParams:
 
       <PaginationNav
         base="/atendimentos"
-        params={{ status: status === "ALL" ? undefined : status }}
+        params={{ status: STATUS_OF[filtro], proximos: filtro === "proximos" ? "1" : undefined }}
         page={page}
         pages={pages}
       />
