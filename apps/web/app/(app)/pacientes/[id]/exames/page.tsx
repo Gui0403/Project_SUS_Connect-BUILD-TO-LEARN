@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { attachExamAction } from "./actions";
+import { ExamUploadForm } from "@/components/exams/exam-upload-form";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Field } from "@/components/ui/field";
 import { ApiError, apiFetch } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDateOnly } from "@/lib/datetime";
@@ -60,27 +59,7 @@ export default async function ExamesPacientePage({
 
       {canAttach ? (
         <Card title="Anexar exame">
-          <form action={attachExamAction.bind(null, patient.id)} className="grid gap-4 md:grid-cols-2">
-            <Field label="Nome do exame" name="name" maxLength={200} required />
-            <Field label="Data de realização" name="performed_at" type="date" required />
-            <div className="space-y-1 md:col-span-2">
-              <label htmlFor="file" className="block text-sm font-medium text-slate-700">
-                Arquivo
-              </label>
-              <input
-                id="file"
-                name="file"
-                type="file"
-                accept="application/pdf,image/png,image/jpeg"
-                required
-                className="block w-full text-sm text-slate-700"
-              />
-              <p className="text-xs text-slate-500">PDF, PNG ou JPEG, até 10 MB.</p>
-            </div>
-            <div className="flex justify-end md:col-span-2">
-              <Button type="submit">Anexar</Button>
-            </div>
-          </form>
+          <ExamUploadForm action={attachExamAction.bind(null, patient.id)} />
         </Card>
       ) : null}
 
