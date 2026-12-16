@@ -127,3 +127,12 @@ def test_addendum_to_unknown_record_is_not_found():
     w = World()
     with pytest.raises(NotFoundError):
         w.service.add_addendum(w.owner, uuid.uuid4(), "texto")
+
+
+def test_any_doctor_can_read_the_medical_record_of_an_appointment():
+    # Matriz (architecture.md, 7.4): "Ver prontuário" é de todo DOCTOR, não só do dono.
+    # Por isso a leitura não recebe ator nem confere o médico do atendimento.
+    w = World()
+    w.service.register(w.owner, w.appointment.id, DATA)
+    record = w.service.get_for_appointment(w.appointment.id)
+    assert record.appointment_id == w.appointment.id

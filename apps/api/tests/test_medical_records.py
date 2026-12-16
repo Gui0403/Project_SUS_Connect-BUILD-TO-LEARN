@@ -70,3 +70,11 @@ def test_correction_is_added_as_an_addendum(client, doctor, scheduled_appointmen
     assert resp.status_code == 201
     reread = client.get(_url(scheduled_appointment), headers=doctor.headers).json()
     assert len(reread["addenda"]) == 1
+
+
+def test_other_doctor_reads_medical_record_of_another_doctors_appointment(
+    client, doctor, other_doctor, scheduled_appointment
+):
+    client.post(_url(scheduled_appointment), json=medical_record_payload(), headers=doctor.headers)
+    resp = client.get(_url(scheduled_appointment), headers=other_doctor.headers)
+    assert resp.status_code == 200
