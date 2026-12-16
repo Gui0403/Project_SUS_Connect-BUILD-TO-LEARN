@@ -53,6 +53,7 @@ export default async function AtendimentoDetalhePage({
   const canComplete = can(user.role, "appointments.complete") && isScheduled && isDoctorOfAppointment;
   const canCancel = can(user.role, "appointments.write") && isScheduled;
   const canSeeRecord = can(user.role, "records.read") && isDoctorOfAppointment;
+  const canPrescribe = can(user.role, "prescriptions.write") && isScheduled && isDoctorOfAppointment;
   const erro = firstParam(searchParams.erro);
 
   return (
@@ -95,6 +96,14 @@ export default async function AtendimentoDetalhePage({
             className="inline-flex items-center rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
           >
             {record ? "Ver prontuário" : "Registrar prontuário"}
+          </Link>
+        ) : null}
+        {canPrescribe ? (
+          <Link
+            href={`/atendimentos/${appointment.id}/prescricao`}
+            className="inline-flex items-center rounded-md bg-white px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
+          >
+            Prescrever
           </Link>
         ) : null}
         {canComplete ? (

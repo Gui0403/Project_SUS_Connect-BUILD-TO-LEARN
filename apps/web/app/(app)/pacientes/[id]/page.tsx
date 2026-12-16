@@ -13,18 +13,26 @@ import { isUuid } from "@/lib/uuid";
 import { deactivatePatientAction } from "../actions";
 import { PatientHistory } from "@/components/patients/patient-history";
 import { namesById } from "@/lib/lookup";
-import type { Appointment, Exam, Page, Role } from "@/lib/types";
+import type { Appointment, Exam, Page, Role, Vaccine } from "@/lib/types";
 
 /** Últimos atendimentos e exames do paciente. Exames só entram para quem pode lê-los (médico). */
 async function loadHistory(patientId: string, role: Role) {
-  const [appointments, exams] = await Promise.all([
+  const [appointments, exams, vaccines] = await Promise.all([
     apiFetch<Page<Appointment>>("/appointments", { query: { patient_id: patientId, limit: 5, offset: 0 } }),
     can(role, "exams.read")
       ? apiFetch<Page<Exam>>(`/patients/${patientId}/exams`, { query: { limit: 5, offset: 0 } })
       : Promise.resolve(null),
+    can(role, "vaccines.read")
+      ? apiFetch<Page<Vaccine>>(`/patients/${patientId}/vaccines`, { query: { limit: 5, offset: 0 } })
+      : Promise.resolve(null),
   ]);
   const doctorNames = await namesById("doctors", appointments.items.map((a) => a.doctor_id));
-  return { appointments: appointments.items, doctorNames, exams: exams ? exams.items : null };
+  return {
+    appointments: appointments.items,
+    doctorNames,
+    exams: exams ? exams.items : null,
+    vaccines: vaccines ? vaccines.items : null,
+  };
 }
 
 type SearchParams = { [key: string]: string | string[] | undefined };
@@ -127,6 +135,7 @@ export default async function PacienteDetalhePage({
         patientId={patient.id}
         appointments={history.appointments}
         doctorNames={history.doctorNames}
+        vaccines={history.vaccines}
         exams={history.exams}
       />
     </div>

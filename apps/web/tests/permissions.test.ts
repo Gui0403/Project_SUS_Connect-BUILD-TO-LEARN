@@ -40,3 +40,19 @@ describe("permissões da interface (espelho da API)", () => {
     expect(can("DOCTOR", "exams.read")).toBe(true);
   });
 });
+
+describe("permissões de vacinas e prescrições (só médico)", () => {
+    it("médico lê e escreve vacinas e prescrições", () => {
+        for (const action of ["vaccines.read", "vaccines.write", "prescriptions.read", "prescriptions.write"] as const) {
+            expect(can("DOCTOR", action)).toBe(true);
+        }
+    });
+
+    it("recepção e administrador não acessam vacinas nem prescrições", () => {
+        for (const role of ["RECEPTIONIST", "ADMIN"] as const) {
+            for (const action of ["vaccines.read", "vaccines.write", "prescriptions.read", "prescriptions.write"] as const) {
+                expect(can(role, action)).toBe(false);
+            }
+        }
+    });
+});

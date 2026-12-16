@@ -100,3 +100,32 @@ export type Exam = {
   sha256: string;
   created_at: string;
 };
+
+export type Vaccine = {
+  id: string;
+  patient_id: string;
+  vaccine_name: string;
+  dose: string;
+  lot_number: string | null;
+  applied_at: string; // aaaa-mm-dd
+  recorded_by: string;
+  created_at: string;
+};
+
+export type PrescriptionItem = {
+  id: string;
+  medication: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  instructions: string | null;
+};
+
+export type Prescription = {
+  id: string;
+  appointment_id: string;
+  patient_id: string;
+  doctor_id: string;
+  created_at: string;
+  items: PrescriptionItem[];
+};

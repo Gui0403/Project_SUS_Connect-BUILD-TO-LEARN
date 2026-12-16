@@ -51,6 +51,11 @@ const MESSAGES: Record<string, string> = {
     // respostas padrão do FastAPI
     "Not Found": "Recurso não encontrado.",
     "Method Not Allowed": "Operação não permitida.",
+    "Vaccine name and dose are required": "Informe o nome da vacina e a dose.",
+    "Vaccine cannot be applied in the future": "A data de aplicação não pode estar no futuro.",
+    "Medication, dosage, frequency and duration are required": "Medicamento, dose, frequência e duração são obrigatórios.",
+    "A prescription needs 1 to 20 items": "A prescrição precisa ter de 1 a 20 medicamentos.",
+    "Prescription requires a scheduled appointment": "A prescrição só pode ser feita em atendimento agendado.",
 };
 
 // Mensagens com número dentro (a API as monta com f-string).

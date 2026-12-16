@@ -5,6 +5,8 @@ import { ApiError, apiFetch } from "@/lib/api";
 import { localInputToUtcIso } from "@/lib/datetime";
 import type { Appointment, MedicalRecord } from "@/lib/types";
 import { isUuid } from "@/lib/uuid";
+import { readPrescriptionItems } from "@/lib/prescription-form";
+import type { Prescription } from "@/lib/types";
 
 function field(data: FormData, key: string): string {
   return String(data.get(key) ?? "").trim();
@@ -96,4 +98,15 @@ export async function addAddendumAction(appointmentId: string, recordId: string,
     apiFetch(`/medical-records/${recordId}/addenda`, { method: "POST", json: { text } }),
   );
   redirect(errorPath);
+}
+
+export async function issuePrescriptionAction(appointmentId: string, formData: FormData): Promise<void> {
+  if (!isUuid(appointmentId)) redirect("/atendimentos");
+  const path = `/atendimentos/${appointmentId}/prescricao`;
+  const { items, error } = readPrescriptionItems((key) => String(formData.get(key) ?? ""));
+  if (error) fail(path, error);
+  await call(path, () =>
+    apiFetch<Prescription>(`/appointments/${appointmentId}/prescriptions`, { method: "POST", json: { items } }),
+  );
+  redirect(`/atendimentos/${appointmentId}`);
 }
