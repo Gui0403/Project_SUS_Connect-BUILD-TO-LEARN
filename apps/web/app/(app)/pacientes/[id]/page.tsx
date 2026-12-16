@@ -14,7 +14,7 @@ import type { Patient } from "@/lib/types";
 import { isUuid } from "@/lib/uuid";
 import { deactivatePatientAction, reactivatePatientAction } from "../actions";
 import { PatientTimeline } from "@/components/patients/patient-timeline";
-import { buildTimeline } from "@/lib/patient-timeline";
+import { buildTimeline, timelineActions } from "@/lib/patient-timeline";
 import { namesById } from "@/lib/lookup";
 import type { Appointment, Exam, Page, Prescription, Role, Vaccine } from "@/lib/types";
 
@@ -41,12 +41,7 @@ async function loadTimeline(patientId: string, role: Role) {
     doctorNames,
   });
 
-  const actions = [
-    ...(can(role, "exams.read") ? [{ label: "Gerenciar exames", href: `/pacientes/${patientId}/exames` }] : []),
-    ...(can(role, "vaccines.read") ? [{ label: "Gerenciar vacinas", href: `/pacientes/${patientId}/vacinas` }] : []),
-    ...(can(role, "prescriptions.read") ? [{ label: "Ver prescrições", href: `/pacientes/${patientId}/prescricoes` }] : []),
-  ];
-  return { events, actions };
+  return { events, actions: timelineActions(patientId, role) };
 }
 
 type SearchParams = { [key: string]: string | string[] | undefined };

@@ -1,7 +1,8 @@
 // Linha do tempo do paciente: junta atendimentos, exames, vacinas e prescrições numa lista só.
 // Cada tipo chega já filtrado pelo que o usuário pode ver (null = não pode ver esse tipo).
 import { utcIsoToLocalInput } from "./datetime";
-import type { Appointment, Exam, Prescription, Vaccine } from "./types";
+import { can } from "./permissions";
+import type { Appointment, Exam, Prescription, Role, Vaccine } from "./types";
 
 export type TimelineKind = "atendimento" | "exame" | "vacina" | "prescricao";
 
@@ -77,4 +78,21 @@ export function buildTimeline(sources: TimelineSources): TimelineEvent[] {
   }
 
   return events.sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0));
+}
+
+export type TimelineAction = { label: string; href: string };
+
+/** Atalhos da seção, conforme o papel. Exames: quem pode ler ou anexar (a recepção também anexa). */
+export function timelineActions(patientId: string, role: Role): TimelineAction[] {
+  const actions: TimelineAction[] = [];
+  if (can(role, "exams.read") || can(role, "exams.attach")) {
+    actions.push({ label: "Gerenciar exames", href: `/pacientes/${patientId}/exames` });
+  }
+  if (can(role, "vaccines.read")) {
+    actions.push({ label: "Gerenciar vacinas", href: `/pacientes/${patientId}/vacinas` });
+  }
+  if (can(role, "prescriptions.read")) {
+    actions.push({ label: "Ver prescrições", href: `/pacientes/${patientId}/prescricoes` });
+  }
+  return actions;
 }

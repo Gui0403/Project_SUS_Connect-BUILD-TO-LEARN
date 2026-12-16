@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTimeline, type TimelineSources } from "../lib/patient-timeline";
+import { buildTimeline, timelineActions, type TimelineSources } from "../lib/patient-timeline";
 import type { Appointment, Exam, Prescription, Vaccine } from "../lib/types";
 
 const PATIENT = "11111111-1111-4111-8111-111111111111";
@@ -113,5 +113,27 @@ describe("linha do tempo do paciente", () => {
       doctorNames: {},
     });
     expect(timeline).toEqual([]);
+  });
+});
+
+describe("atalhos da linha do tempo por papel", () => {
+  it("recepção vê o atalho para anexar e ver exames", () => {
+    const labels = timelineActions(PATIENT, "RECEPTIONIST").map((action) => action.label);
+    expect(labels).toEqual(["Gerenciar exames"]);
+  });
+
+  it("recepção não vê atalhos de vacinas nem de prescrições", () => {
+    const hrefs = timelineActions(PATIENT, "RECEPTIONIST").map((action) => action.href);
+    expect(hrefs.some((href) => href.includes("vacinas") || href.includes("prescricoes"))).toBe(false);
+  });
+
+  it("médica vê os atalhos de exames, vacinas e prescrições", () => {
+    const labels = timelineActions(PATIENT, "DOCTOR").map((action) => action.label);
+    expect(labels).toEqual(["Gerenciar exames", "Gerenciar vacinas", "Ver prescrições"]);
+  });
+
+  it("o atalho aponta para a tela do paciente correspondente", () => {
+    const hrefs = timelineActions(PATIENT, "DOCTOR").map((action) => action.href);
+    expect(hrefs).toContain(`/pacientes/${PATIENT}/exames`);
   });
 });
