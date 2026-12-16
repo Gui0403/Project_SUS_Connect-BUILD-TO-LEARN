@@ -57,3 +57,23 @@ describe("cadastro de profissional: regras", () => {
     expect(can("RECEPTIONIST", "doctors.manage")).toBe(false);
   });
 });
+
+describe("número do registro do profissional", () => {
+  const base = { full_name: "Dr. Teste", license_state: "MS", specialty: "Clínica Geral" };
+
+  it("recusa a UF junto com o número, como em '123456 / MS'", () => {
+    expect(validateDoctorForm({ ...base, license_number: "123456 / MS" })).toEqual({
+      license_number: "Informe só o número do registro, sem UF nem barra (ex.: 123456).",
+    });
+  });
+
+  it("recusa letras no número do registro", () => {
+    expect(validateDoctorForm({ ...base, license_number: "CRM123" })).toEqual({
+      license_number: "Informe só o número do registro, sem UF nem barra (ex.: 123456).",
+    });
+  });
+
+  it("aceita o número só com dígitos, sem espaços ao redor", () => {
+    expect(validateDoctorForm({ ...base, license_number: " 123456 " })).toEqual({});
+  });
+});

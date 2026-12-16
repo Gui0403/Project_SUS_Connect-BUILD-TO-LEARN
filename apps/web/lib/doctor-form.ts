@@ -22,6 +22,9 @@ export function validateDoctorForm(values: DoctorFormValues): DoctorFormErrors {
   const license = values.license_number.trim();
   if (!license) errors.license_number = "Informe o número do registro.";
   else if (license.length > 20) errors.license_number = "O número do registro pode ter no máximo 20 caracteres.";
+  else if (!/^\d+$/.test(license)) {
+    errors.license_number = "Informe só o número do registro, sem UF nem barra (ex.: 123456).";
+  }
 
   if (!(UF_CODES as readonly string[]).includes(values.license_state)) {
     errors.license_state = "Escolha a UF do registro.";

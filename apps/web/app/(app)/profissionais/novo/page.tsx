@@ -36,7 +36,13 @@ export default async function NovoProfissionalPage({ searchParams }: { searchPar
           <div className="md:col-span-2">
             <Field label="Nome completo" name="full_name" maxLength={200} required />
           </div>
-          <Field label="Número do registro" name="license_number" maxLength={20} required />
+          <Field
+            label="Número do registro"
+            name="license_number"
+            maxLength={20}
+            required
+            hint="Só o número, sem a UF. Ex.: 123456"
+          />
           <div className="space-y-1">
             <label htmlFor="license_state" className="block text-sm font-medium text-slate-700">
               UF do registro
