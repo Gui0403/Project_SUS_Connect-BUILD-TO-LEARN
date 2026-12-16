@@ -18,13 +18,9 @@ import { isUuid } from "@/lib/uuid";
 type Params = { id: string };
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-export default async function AtendimentoDetalhePage({
-  params,
-  searchParams,
-}: {
-  params: Params;
-  searchParams: SearchParams;
-}) {
+export default async function AtendimentoDetalhePage(props: { params: Promise<Params>; searchParams: Promise<SearchParams> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   if (!isUuid(params.id)) notFound();
   const user = await getCurrentUser();
   if (!can(user.role, "appointments.read")) redirect("/");

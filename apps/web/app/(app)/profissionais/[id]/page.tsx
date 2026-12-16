@@ -23,13 +23,9 @@ function Item({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default async function ProfissionalDetalhePage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: SearchParams;
-}) {
+export default async function ProfissionalDetalhePage(props: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!can(user.role, "doctors.manage")) redirect("/");
   if (!isUuid(params.id)) notFound();

@@ -17,7 +17,9 @@ import { isUuid } from "@/lib/uuid";
 type Params = { id: string };
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-export default async function ProntuarioPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+export default async function ProntuarioPage(props: { params: Promise<Params>; searchParams: Promise<SearchParams> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   if (!isUuid(params.id)) notFound();
   const user = await getCurrentUser();
   // Matriz (architecture.md, 7.4): ver prontuário é de todo médico; registrar e adendar é só do dono.

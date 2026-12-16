@@ -11,7 +11,8 @@ import type { Doctor, Page } from "@/lib/types";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-export default async function ProfissionaisPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function ProfissionaisPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!can(user.role, "doctors.manage")) redirect("/");
 

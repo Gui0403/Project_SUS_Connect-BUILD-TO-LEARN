@@ -38,7 +38,8 @@ function parseFiltro(status: string | undefined, proximos: string | undefined): 
   return "todos";
 }
 
-export default async function AtendimentosPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function AtendimentosPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!can(user.role, "appointments.read")) redirect("/");
 

@@ -3,9 +3,10 @@ import { Card } from "@/components/ui/card";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { LoginForm } from "./login-form";
 
-type Props = { searchParams: { next?: string; reason?: string; changed?: string } };
+type Props = { searchParams: Promise<{ next?: string; reason?: string; changed?: string }> };
 
-export default function LoginPage({ searchParams }: Props) {
+export default async function LoginPage(props: Props) {
+  const searchParams = await props.searchParams;
     return (
         <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-6">
             <div className="text-center">

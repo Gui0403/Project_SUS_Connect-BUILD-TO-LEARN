@@ -15,7 +15,8 @@ type SearchParams = { [key: string]: string | string[] | undefined };
 const SELECT_CLASS =
   "block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-600";
 
-export default async function NovoProfissionalPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function NovoProfissionalPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!can(user.role, "doctors.manage")) redirect("/");
   const erro = firstParam(searchParams.erro);

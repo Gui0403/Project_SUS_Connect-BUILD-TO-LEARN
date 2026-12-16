@@ -55,13 +55,9 @@ function Item({ label, value }: { label: string; value: string | null | undefine
   );
 }
 
-export default async function PacienteDetalhePage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: SearchParams;
-}) {
+export default async function PacienteDetalhePage(props: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!can(user.role, "patients.read")) redirect("/");
   if (!isUuid(params.id)) notFound();

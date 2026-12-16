@@ -26,8 +26,8 @@ type Options = {
 };
 
 /** Repassa o IP de quem acessou, quando existe um proxy na frente (a auditoria da API registra esse IP). */
-export function forwardedForHeader(): Record<string, string> {
-    const value = headers().get("x-forwarded-for");
+export async function forwardedForHeader(): Promise<Record<string, string>> {
+    const value = (await headers()).get("x-forwarded-for");
     return value ? { "X-Forwarded-For": value } : {};
 }
 
@@ -45,7 +45,7 @@ async function readDetail(response: Response): Promise<unknown> {
  * - outro erro: levanta ApiError, com a mensagem em português.
  */
 export async function apiFetch<T>(path: string, options: Options = {}): Promise<T> {
-    const token = cookies().get(ACCESS_COOKIE)?.value;
+    const token = (await cookies()).get(ACCESS_COOKIE)?.value;
     if (!token) redirect("/session/expired");
 
     const url = new URL(API_URL + path);
@@ -53,7 +53,7 @@ export async function apiFetch<T>(path: string, options: Options = {}): Promise<
         if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
     }
 
-    const requestHeaders: Record<string, string> = { Authorization: `Bearer ${token}`, ...forwardedForHeader() };
+    const requestHeaders: Record<string, string> = { Authorization: `Bearer ${token}`, ...(await forwardedForHeader()) };
     let body: BodyInit | undefined;
     if (options.json !== undefined) {
         requestHeaders["Content-Type"] = "application/json";

@@ -18,13 +18,9 @@ type SearchParams = { [key: string]: string | string[] | undefined };
 const SELECT_CLASS =
   "block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-600";
 
-export default async function EditarProfissionalPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: SearchParams;
-}) {
+export default async function EditarProfissionalPage(props: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!can(user.role, "doctors.manage")) redirect("/");
   if (!isUuid(params.id)) notFound();

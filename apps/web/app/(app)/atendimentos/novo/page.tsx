@@ -14,7 +14,8 @@ import { isUuid } from "@/lib/uuid";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-export default async function NovoAtendimentoPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function NovoAtendimentoPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!can(user.role, "appointments.write")) redirect("/atendimentos");
 

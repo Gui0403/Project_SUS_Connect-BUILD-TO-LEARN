@@ -20,7 +20,7 @@ export async function loginAction(formData: FormData): Promise<ActionResult> {
     try {
         response = await fetch(`${API_URL}/auth/login`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", ...forwardedForHeader() },
+            headers: { "Content-Type": "application/json", ...(await forwardedForHeader()) },
             body: JSON.stringify({ email, password }),
             cache: "no-store",
         });
@@ -31,6 +31,6 @@ export async function loginAction(formData: FormData): Promise<ActionResult> {
     if (response.status === 401) return { error: "E-mail ou senha incorretos." };
     if (!response.ok) return { error: "Não foi possível entrar agora. Tente novamente em instantes." };
 
-    setSessionCookies((await response.json()) as TokenPair);
+    await setSessionCookies((await response.json()) as TokenPair);
     redirect(next); // fora do try: redirect() funciona levantando uma exceção especial do Next
 }

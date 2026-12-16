@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET(request: NextRequest) {
-  if (!cookies().get(ACCESS_COOKIE)?.value) {
+  if (!(await cookies()).get(ACCESS_COOKIE)?.value) {
     return NextResponse.json({ detail: "Sessão expirada." }, { status: 401, headers: NO_STORE });
   }
 

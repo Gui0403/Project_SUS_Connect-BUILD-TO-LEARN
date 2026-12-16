@@ -10,14 +10,14 @@ import {
 } from "./session";
 
 /** Grava os tokens em cookies httpOnly. Só funciona em Server Actions e Route Handlers. */
-export function setSessionCookies(tokens: TokenPair): void {
-    const store = cookies();
+export async function setSessionCookies(tokens: TokenPair): Promise<void> {
+    const store = await cookies();
     store.set(ACCESS_COOKIE, tokens.access_token, sessionCookieOptions(accessCookieMaxAge(tokens.access_token), IS_PRODUCTION));
     store.set(REFRESH_COOKIE, tokens.refresh_token, sessionCookieOptions(REFRESH_MAX_AGE_SECONDS, IS_PRODUCTION));
 }
 
-export function clearSessionCookies(): void {
-    const store = cookies();
+export async function clearSessionCookies(): Promise<void> {
+    const store = await cookies();
     store.delete(ACCESS_COOKIE);
     store.delete(REFRESH_COOKIE);
 }

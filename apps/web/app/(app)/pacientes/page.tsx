@@ -12,7 +12,8 @@ import type { Page, Patient } from "@/lib/types";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-export default async function PacientesPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function PacientesPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!can(user.role, "patients.read")) redirect("/");
 

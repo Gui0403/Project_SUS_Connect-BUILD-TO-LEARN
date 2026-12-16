@@ -25,6 +25,6 @@ export async function changePasswordAction(formData: FormData): Promise<ActionRe
     }
 
     // A API encerra TODAS as sessões ao trocar a senha: apaga os cookies e pede um novo login.
-    clearSessionCookies();
+    await clearSessionCookies();
     redirect("/login?changed=1");
 }

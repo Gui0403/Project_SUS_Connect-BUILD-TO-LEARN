@@ -12,7 +12,8 @@ import type { Page, UserAccount } from "@/lib/types";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-export default async function UsuariosPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function UsuariosPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!can(user.role, "users.manage")) redirect("/");
 

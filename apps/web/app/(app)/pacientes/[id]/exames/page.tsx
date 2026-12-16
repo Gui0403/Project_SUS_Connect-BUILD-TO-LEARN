@@ -15,13 +15,9 @@ import { isUuid } from "@/lib/uuid";
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
-export default async function ExamesPacientePage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: SearchParams;
-}) {
+export default async function ExamesPacientePage(props: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   if (!isUuid(params.id)) notFound();
   const user = await getCurrentUser();
   if (!can(user.role, "exams.attach") && !can(user.role, "exams.read")) redirect("/");

@@ -56,7 +56,7 @@ function writeSessionCookies(response: NextResponse, tokens: TokenPair): void {
     response.cookies.set(REFRESH_COOKIE, tokens.refresh_token, sessionCookieOptions(REFRESH_MAX_AGE_SECONDS, IS_PRODUCTION));
 }
 
-export async function middleware(request: NextRequest): Promise<NextResponse> {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
     const { pathname, search } = request.nextUrl;
 
     // Defesa CSRF: uma mutação de outro site é recusada antes de qualquer coisa (inclusive antes do refresh).

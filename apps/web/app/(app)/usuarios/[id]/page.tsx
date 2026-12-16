@@ -26,13 +26,9 @@ function Item({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default async function UsuarioDetalhePage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: SearchParams;
-}) {
+export default async function UsuarioDetalhePage(props: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const viewer = await getCurrentUser();
   if (!can(viewer.role, "users.manage")) redirect("/");
   if (!isUuid(params.id)) notFound();

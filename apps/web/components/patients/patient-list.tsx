@@ -25,7 +25,13 @@ async function fetchPatients(params: PatientListParams): Promise<Page<Patient>> 
     situacao: params.situacao,
     page: String(params.page),
   });
-  const response = await fetch(`/api/patients?${search.toString()}`, { cache: "no-store" });
+  // redirect "manual": se a sessão expirou, o proxy redireciona para o login. Isso vira "opaqueredirect" aqui,
+  // e a pessoa é mandada para entrar de novo, em vez de ver um erro de leitura do HTML.
+  const response = await fetch(`/api/patients?${search.toString()}`, { cache: "no-store", redirect: "manual" });
+  if (response.type === "opaqueredirect" || response.status === 401) {
+    window.location.assign("/login?reason=expired");
+    throw new Error("Sua sessão terminou. Entre novamente.");
+  }
   if (!response.ok) throw new Error("Não foi possível carregar os pacientes. Tente de novo.");
   return (await response.json()) as Page<Patient>;
 }

@@ -7,8 +7,9 @@ import { isUuid } from "@/lib/uuid";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
-  const token = cookies().get(ACCESS_COOKIE)?.value;
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+  const params = await context.params;
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (!token || !isUuid(params.id)) return NextResponse.json({ detail: "Não autorizado." }, { status: 401 });
 
   const response = await fetch(`${API_URL}/exams/${params.id}/file`, {
