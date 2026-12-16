@@ -20,6 +20,7 @@ export const NAV_ITEMS: NavItem[] = [
     { href: "/pacientes", label: "Pacientes", roles: ["DOCTOR", "RECEPTIONIST"] },
     { href: "/atendimentos", label: "Atendimentos", roles: ["DOCTOR", "RECEPTIONIST"] },
     { href: "/profissionais", label: "Profissionais", roles: ["ADMIN"] },
+    { href: "/usuarios/novo", label: "Novo usuário", roles: ["ADMIN"] },
     { href: "/auditoria", label: "Auditoria", roles: ["ADMIN"] },
 ];
 

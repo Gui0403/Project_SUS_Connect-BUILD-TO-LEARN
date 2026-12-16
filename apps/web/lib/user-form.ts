@@ -1,0 +1,43 @@
+// Regras do cadastro de usuário, espelho das regras da API (domínio). A API valida de novo.
+import { isRole } from "./roles";
+
+export const USER_PASSWORD_MIN = 10;
+export const USER_PASSWORD_MAX = 128;
+
+export type UserFormValues = {
+  email: string;
+  full_name: string;
+  password: string;
+  role: string;
+  doctor_id: string;
+};
+
+export type UserFormErrors = Partial<Record<keyof UserFormValues, string>>;
+
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export function validateUserForm(values: UserFormValues): UserFormErrors {
+  const errors: UserFormErrors = {};
+  const email = values.email.trim().toLowerCase();
+  if (!EMAIL.test(email)) errors.email = "Informe um e-mail válido.";
+
+  if (!values.full_name.trim()) errors.full_name = "Informe o nome completo.";
+
+  if (values.password.length < USER_PASSWORD_MIN) {
+    errors.password = `A senha precisa ter pelo menos ${USER_PASSWORD_MIN} caracteres.`;
+  } else if (values.password.length > USER_PASSWORD_MAX) {
+    errors.password = `A senha pode ter no máximo ${USER_PASSWORD_MAX} caracteres.`;
+  } else if (values.password.toLowerCase() === email) {
+    errors.password = "A senha não pode ser igual ao e-mail.";
+  }
+
+  if (!isRole(values.role)) errors.role = "Escolha o perfil.";
+
+  if (values.role === "DOCTOR" && !values.doctor_id) {
+    errors.doctor_id = "Escolha o profissional vinculado.";
+  } else if (values.role !== "DOCTOR" && values.doctor_id) {
+    errors.doctor_id = "Só médicos podem ser vinculados a um profissional.";
+  }
+
+  return errors;
+}

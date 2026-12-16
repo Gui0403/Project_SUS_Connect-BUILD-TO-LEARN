@@ -20,7 +20,8 @@ export type Action =
   | "prescriptions.read"
   | "prescriptions.write"
   | "audit.read"
-  | "doctors.manage";
+  | "doctors.manage"
+  | "users.manage";
 
 const MATRIX: Record<Action, Role[]> = {
   "dashboard.view": ["ADMIN", "DOCTOR", "RECEPTIONIST"],
@@ -41,6 +42,7 @@ const MATRIX: Record<Action, Role[]> = {
   "prescriptions.write": ["DOCTOR"],
   "audit.read": ["ADMIN"],
   "doctors.manage": ["ADMIN"],
+  "users.manage": ["ADMIN"],
 };
 
 export function can(role: Role, action: Action): boolean {
