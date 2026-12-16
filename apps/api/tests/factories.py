@@ -112,3 +112,30 @@ def exam_upload(
             "performed_at": "2026-11-01",
         },
     }
+
+
+def vaccine_payload(**overrides) -> dict:
+    payload = {
+        "vaccine_name": "Influenza",
+        "dose": "Dose única",
+        "lot_number": "LT-2026-01",
+        "applied_at": "2026-03-10",
+    }
+    payload.update(overrides)
+    return payload
+
+
+def prescription_payload(**overrides) -> dict:
+    payload = {
+        "items": [
+            {
+                "medication": "Dipirona 500 mg",
+                "dosage": "1 comprimido",
+                "frequency": "De 6 em 6 horas",
+                "duration": "3 dias",
+                "instructions": "Tomar após as refeições",
+            }
+        ]
+    }
+    payload.update(overrides)
+    return payload

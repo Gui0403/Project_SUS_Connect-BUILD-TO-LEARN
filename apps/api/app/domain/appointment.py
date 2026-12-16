@@ -62,6 +62,10 @@ class Appointment:
         if self.status != AppointmentStatus.SCHEDULED:
             raise ConflictError("Medical record requires a scheduled appointment")
 
+    def ensure_accepts_prescription(self) -> None:
+        if self.status != AppointmentStatus.SCHEDULED:
+            raise ConflictError("Prescription requires a scheduled appointment")
+
     # ------------------------------------------------------------ transições
     def update(
         self, scheduled_at: datetime, reason: str, doctor_id: uuid.UUID | None = None

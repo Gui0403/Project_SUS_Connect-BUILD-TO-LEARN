@@ -10,9 +10,11 @@ from app.domain.errors import AuthenticationError, ConflictError
 from app.domain.exam import Exam
 from app.domain.medical_record import Addendum, MedicalRecord
 from app.domain.patient import Patient
+from app.domain.prescription import Prescription
 from app.domain.refresh_token import RefreshToken
 from app.domain.user import User
 from app.domain.validators import only_digits
+from app.domain.vaccine import Vaccine
 
 
 class InMemoryPatientRepository:
@@ -339,3 +341,29 @@ class FakeAuditRecorder:
                 ip_address=ip_address,
             )
         )
+
+
+class InMemoryVaccineRepository:
+    def __init__(self):
+        self.items: dict[uuid.UUID, Vaccine] = {}
+
+    def add(self, vaccine: Vaccine):
+        self.items[vaccine.id] = vaccine
+
+    def list_by_patient(self, patient_id, limit, offset):
+        items = [v for v in self.items.values() if v.patient_id == patient_id]
+        items.sort(key=lambda v: (v.applied_at, v.created_at), reverse=True)
+        return items[offset : offset + limit], len(items)
+
+
+class InMemoryPrescriptionRepository:
+    def __init__(self):
+        self.items: dict[uuid.UUID, Prescription] = {}
+
+    def add(self, prescription: Prescription):
+        self.items[prescription.id] = prescription
+
+    def list_by_patient(self, patient_id, limit, offset):
+        items = [p for p in self.items.values() if p.patient_id == patient_id]
+        items.sort(key=lambda p: p.created_at, reverse=True)
+        return items[offset : offset + limit], len(items)

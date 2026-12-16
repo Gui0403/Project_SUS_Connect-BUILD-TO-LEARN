@@ -16,6 +16,8 @@ from app.application.exam_service import ExamService
 from app.application.medical_record_service import MedicalRecordService
 from app.application.patient_service import PatientService
 from app.application.ports import FileStorage
+from app.application.prescription_service import PrescriptionService
+from app.application.vaccine_service import VaccineService
 from app.application.user_service import UserService
 from app.domain.user import User
 from app.infrastructure.database.appointment_repository import (
@@ -30,6 +32,10 @@ from app.infrastructure.database.medical_record_repository import (
     SqlAlchemyMedicalRecordRepository,
 )
 from app.infrastructure.database.patient_repository import SqlAlchemyPatientRepository
+from app.infrastructure.database.prescription_repository import (
+    SqlAlchemyPrescriptionRepository,
+)
+from app.infrastructure.database.vaccine_repository import SqlAlchemyVaccineRepository
 from app.infrastructure.database.refresh_token_repository import (
     SqlAlchemyRefreshTokenRepository,
 )
@@ -83,6 +89,22 @@ def get_exam_service(
         SqlAlchemyPatientRepository(db),
         SqlAlchemyAppointmentRepository(db),
         storage,
+        SqlAlchemyUnitOfWork(db),
+    )
+
+
+def get_vaccine_service(db: Session = Depends(get_db)) -> VaccineService:
+    return VaccineService(
+        SqlAlchemyVaccineRepository(db),
+        SqlAlchemyPatientRepository(db),
+        SqlAlchemyUnitOfWork(db),
+    )
+
+
+def get_prescription_service(db: Session = Depends(get_db)) -> PrescriptionService:
+    return PrescriptionService(
+        SqlAlchemyPrescriptionRepository(db),
+        SqlAlchemyAppointmentRepository(db),
         SqlAlchemyUnitOfWork(db),
     )
 

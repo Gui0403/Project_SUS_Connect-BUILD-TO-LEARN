@@ -243,3 +243,53 @@ class AppointmentCountsOut(BaseModel):
 class DashboardOut(BaseModel):
     patients: PatientCountsOut
     appointments: AppointmentCountsOut
+
+
+# ---------------------------------------------------------------- vacinas
+class VaccineIn(BaseModel):
+    vaccine_name: Annotated[str, Field(min_length=1, max_length=120)]
+    dose: Annotated[str, Field(min_length=1, max_length=50)]
+    lot_number: Optional[Annotated[str, Field(max_length=50)]] = None
+    applied_at: date
+
+
+class VaccineOut(BaseModel):
+    id: uuid.UUID
+    patient_id: uuid.UUID
+    vaccine_name: str
+    dose: str
+    lot_number: Optional[str]
+    applied_at: date
+    recorded_by: uuid.UUID
+    created_at: datetime
+
+
+# ---------------------------------------------------------------- prescrições
+class PrescriptionItemIn(BaseModel):
+    medication: Annotated[str, Field(min_length=1, max_length=200)]
+    dosage: Annotated[str, Field(min_length=1, max_length=200)]
+    frequency: Annotated[str, Field(min_length=1, max_length=200)]
+    duration: Annotated[str, Field(min_length=1, max_length=100)]
+    instructions: Optional[Annotated[str, Field(max_length=500)]] = None
+
+
+class PrescriptionIn(BaseModel):
+    items: Annotated[list[PrescriptionItemIn], Field(min_length=1, max_length=20)]
+
+
+class PrescriptionItemOut(BaseModel):
+    id: uuid.UUID
+    medication: str
+    dosage: str
+    frequency: str
+    duration: str
+    instructions: Optional[str]
+
+
+class PrescriptionOut(BaseModel):
+    id: uuid.UUID
+    appointment_id: uuid.UUID
+    patient_id: uuid.UUID
+    doctor_id: uuid.UUID
+    created_at: datetime
+    items: list[PrescriptionItemOut]

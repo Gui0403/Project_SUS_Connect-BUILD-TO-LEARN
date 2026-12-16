@@ -204,3 +204,49 @@ class AuditLog(Base):
     patient_id: Mapped[uuid.UUID | None] = mapped_column(index=True, default=None)
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     ip_address: Mapped[str | None] = mapped_column(String(64), default=None)
+
+
+class Vaccine(Base):
+    """Vacina aplicada. Append-only: não há atualização nem exclusão pela API."""
+
+    __tablename__ = "vaccines"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patients.id"), index=True)
+    vaccine_name: Mapped[str] = mapped_column(String(120))
+    dose: Mapped[str] = mapped_column(String(50))
+    lot_number: Mapped[str | None] = mapped_column(String(50), default=None)
+    applied_at: Mapped[date] = mapped_column(Date)
+    recorded_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class Prescription(Base):
+    __tablename__ = "prescriptions"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    appointment_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("appointments.id"), index=True
+    )
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patients.id"), index=True)
+    doctor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("doctors.id"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class PrescriptionItem(Base):
+    __tablename__ = "prescription_items"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    prescription_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("prescriptions.id"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)
+    medication: Mapped[str] = mapped_column(String(200))
+    dosage: Mapped[str] = mapped_column(String(200))
+    frequency: Mapped[str] = mapped_column(String(200))
+    duration: Mapped[str] = mapped_column(String(100))
+    instructions: Mapped[str | None] = mapped_column(String(500), default=None)

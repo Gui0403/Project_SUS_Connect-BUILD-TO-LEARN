@@ -11,7 +11,9 @@ from app.domain.exam import Exam
 from app.domain.medical_record import Addendum, MedicalRecord
 from app.domain.patient import Patient
 from app.domain.refresh_token import RefreshToken
+from app.domain.prescription import Prescription
 from app.domain.user import User
+from app.domain.vaccine import Vaccine
 
 
 class PatientRepository(Protocol):
@@ -124,3 +126,19 @@ class AuditLogRepository(Protocol):
         limit: int,
         offset: int,
     ) -> tuple[list[AuditLog], int]: ...
+
+
+class VaccineRepository(Protocol):
+    def add(self, vaccine: Vaccine) -> None: ...
+
+    def list_by_patient(
+        self, patient_id: uuid.UUID, limit: int, offset: int
+    ) -> tuple[list[Vaccine], int]: ...
+
+
+class PrescriptionRepository(Protocol):
+    def add(self, prescription: Prescription) -> None: ...
+
+    def list_by_patient(
+        self, patient_id: uuid.UUID, limit: int, offset: int
+    ) -> tuple[list[Prescription], int]: ...
