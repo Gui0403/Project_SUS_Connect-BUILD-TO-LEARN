@@ -2,7 +2,7 @@
 // Cada tipo chega já filtrado pelo que o usuário pode ver (null = não pode ver esse tipo).
 import { utcIsoToLocalInput } from "./datetime";
 import { can } from "./permissions";
-import type { Appointment, Exam, Prescription, Role, Vaccine } from "./types";
+import type { Appointment, AppointmentStatus, Exam, Prescription, Role, Vaccine } from "./types";
 
 export type TimelineKind = "atendimento" | "exame" | "vacina" | "prescricao";
 
@@ -14,6 +14,8 @@ export type TimelineEvent = {
   title: string;
   detail: string;
   href: string;
+  /** Só atendimentos: o badge de status (agendado, concluído, cancelado). */
+  status?: AppointmentStatus;
 };
 
 export type TimelineSources = {
@@ -41,6 +43,7 @@ export function buildTimeline(sources: TimelineSources): TimelineEvent[] {
       title: "Atendimento",
       detail: `${sources.doctorNames[a.doctor_id] ?? "—"} · ${a.reason}`,
       href: `/atendimentos/${a.id}`,
+      status: a.status,
     });
   }
 

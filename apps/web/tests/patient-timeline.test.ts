@@ -137,3 +137,16 @@ describe("atalhos da linha do tempo por papel", () => {
     expect(hrefs).toContain(`/pacientes/${PATIENT}/exames`);
   });
 });
+
+describe("status do atendimento na linha do tempo", () => {
+  it("guarda o status do atendimento para mostrar o badge", () => {
+    const [event] = buildTimeline({
+      appointments: [appointment],
+      exams: null,
+      vaccines: null,
+      prescriptions: null,
+      doctorNames: { [DOCTOR]: "Dra. Ana" },
+    });
+    expect(event.status).toBe("COMPLETED");
+  });
+});

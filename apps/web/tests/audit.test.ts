@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AUDIT_ACTIONS, AUDIT_ACTION_LABELS, dayBounds, parseAuditFilters } from "../lib/audit";
+import { AUDIT_ACTIONS, AUDIT_ACTION_LABELS, actorLabel, dayBounds, parseAuditFilters, userNamesById } from "../lib/audit";
 import { can } from "../lib/permissions";
 import { navFor } from "../lib/roles";
 
@@ -63,5 +63,21 @@ describe("auditoria: acesso", () => {
   it("médico e recepção não veem o link de auditoria", () => {
     expect(navFor("DOCTOR").map((item) => item.href)).not.toContain("/auditoria");
     expect(navFor("RECEPTIONIST").map((item) => item.href)).not.toContain("/auditoria");
+  });
+});
+
+describe("nome de quem fez a ação na auditoria", () => {
+  const names = userNamesById([{ id: "u1", full_name: "Ana Souza" }]);
+
+  it("mostra o nome do usuário", () => {
+    expect(actorLabel("u1", names)).toBe("Ana Souza");
+  });
+
+  it("usuário que não está na lista vira texto neutro", () => {
+    expect(actorLabel("u9", names)).toBe("Usuário não encontrado");
+  });
+
+  it("registro sem ator mostra traço", () => {
+    expect(actorLabel(null, names)).toBe("—");
   });
 });

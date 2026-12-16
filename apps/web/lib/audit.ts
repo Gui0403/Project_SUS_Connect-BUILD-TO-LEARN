@@ -76,3 +76,14 @@ export function parseAuditFilters(params: AuditParams): AuditFilters {
   if (until) filters.until = until.until;
   return filters;
 }
+
+/** Mapa id -> nome, para mostrar quem fez a ação em vez do identificador. */
+export function userNamesById(users: Array<{ id: string; full_name: string }>): Map<string, string> {
+  return new Map(users.map((user) => [user.id, user.full_name]));
+}
+
+/** Texto da coluna "Usuário": nome, traço se não houve ator, ou aviso se o usuário não está na lista. */
+export function actorLabel(actorId: string | null, names: Map<string, string>): string {
+  if (!actorId) return "—";
+  return names.get(actorId) ?? "Usuário não encontrado";
+}

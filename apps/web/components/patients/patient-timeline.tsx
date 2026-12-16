@@ -1,5 +1,6 @@
 // Linha do tempo única do paciente. Cada registro aparece uma vez, do mais recente para o mais antigo.
 import Link from "next/link";
+import { StatusBadge } from "@/components/appointments/status-badge";
 import { Card } from "@/components/ui/card";
 import type { TimelineEvent, TimelineKind } from "@/lib/patient-timeline";
 
@@ -58,6 +59,11 @@ export function PatientTimeline({ events, actions }: Props) {
                 </Link>
               )}
               <p className="text-sm text-slate-500">{event.detail}</p>
+              {event.status ? (
+                <div className="mt-1">
+                  <StatusBadge status={event.status} />
+                </div>
+              ) : null}
             </li>
           ))}
         </ol>
