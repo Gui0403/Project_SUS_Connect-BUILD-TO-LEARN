@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { scheduleAppointmentAction } from "../actions";
-import { AppointmentFields } from "@/components/appointments/appointment-fields";
+import { AppointmentForm } from "@/components/appointments/appointment-form";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -87,12 +87,12 @@ export default async function NovoAtendimentoPage({ searchParams }: { searchPara
             </Link>
           </div>
 
-          <form action={scheduleAppointmentAction} className="space-y-6">
-            <AppointmentFields patientId={selectedPatient.id} doctors={doctorsPage?.items ?? []} />
-            <div className="flex justify-end">
-              <Button type="submit">Agendar</Button>
-            </div>
-          </form>
+          <AppointmentForm
+            action={scheduleAppointmentAction}
+            patientId={selectedPatient.id}
+            doctors={doctorsPage?.items ?? []}
+            submitLabel="Agendar"
+          />
         </Card>
       )}
     </div>

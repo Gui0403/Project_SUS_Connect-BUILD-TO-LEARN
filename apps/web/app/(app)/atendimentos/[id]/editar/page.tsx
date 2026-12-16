@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { updateAppointmentAction } from "../../actions";
-import { AppointmentFields } from "@/components/appointments/appointment-fields";
+import { AppointmentForm } from "@/components/appointments/appointment-form";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ApiError, apiFetch } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
@@ -52,12 +51,13 @@ export default async function EditarAtendimentoPage({
       {erro ? <Alert tone="error">{erro}</Alert> : null}
 
       <Card>
-        <form action={updateWithId} className="space-y-6">
-          <AppointmentFields patientId={appointment.patient_id} doctors={doctors.items} initial={appointment} />
-          <div className="flex justify-end">
-            <Button type="submit">Salvar alterações</Button>
-          </div>
-        </form>
+        <AppointmentForm
+          action={updateWithId}
+          patientId={appointment.patient_id}
+          doctors={doctors.items}
+          initial={appointment}
+          submitLabel="Salvar alterações"
+        />
       </Card>
     </div>
   );
