@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { API_URL, IS_PRODUCTION } from "@/lib/env";
 import { InFlightCache } from "@/lib/in-flight";
-import { absoluteUrl } from "@/lib/redirect-url"
+import { absoluteUrl } from "@/lib/redirect-url";
+import { isSameOriginMutation } from "@/lib/security-policy.mjs";
 import {
     ACCESS_COOKIE,
     REFRESH_COOKIE,
@@ -57,6 +58,13 @@ function writeSessionCookies(response: NextResponse, tokens: TokenPair): void {
 
 export async function middleware(request: NextRequest): Promise<NextResponse> {
     const { pathname, search } = request.nextUrl;
+
+    // Defesa CSRF: uma mutação de outro site é recusada antes de qualquer coisa (inclusive antes do refresh).
+    // O host vem do cabeçalho encaminhado pelo proxy, se houver; senão, do próprio Host.
+    const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+    if (!isSameOriginMutation({ method: request.method, origin: request.headers.get("origin"), host })) {
+        return new NextResponse("Requisição recusada.", { status: 403 });
+    }
     const access = request.cookies.get(ACCESS_COOKIE)?.value;
     const refresh = request.cookies.get(REFRESH_COOKIE)?.value;
 
