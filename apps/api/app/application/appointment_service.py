@@ -1,6 +1,7 @@
 """Casos de uso de atendimento (UC07 a UC10)."""
 
 import uuid
+from datetime import datetime
 
 from app.application.actor import Actor
 from app.application.ports import UnitOfWork
@@ -62,8 +63,13 @@ class AppointmentService:
         status: AppointmentStatus | None,
         limit: int,
         offset: int,
+        scheduled_from: datetime | None = None,
     ) -> tuple[list[Appointment], int]:
-        return self._appointments.list(patient_id, doctor_id, status, limit, offset)
+        if scheduled_from is not None and scheduled_from.tzinfo is None:
+            raise InvalidDataError("scheduled_from must include a timezone")
+        return self._appointments.list(
+            patient_id, doctor_id, status, limit, offset, scheduled_from=scheduled_from
+        )
 
     def update(self, appointment_id: uuid.UUID, data: AppointmentData) -> Appointment:
         appointment = self.get(appointment_id)

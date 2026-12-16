@@ -132,3 +132,21 @@ def test_reactivating_an_unknown_patient_is_not_found():
     service, _, _ = make_service()
     with pytest.raises(NotFoundError):
         service.reactivate(uuid.uuid4())
+
+
+def test_search_can_list_only_active_patients():
+    service, _, _ = make_service()
+    active = service.register(make_data(full_name="Ana Ativa", cpf=valid_cpf()))
+    inactive = service.register(make_data(full_name="Bruno Inativo", cpf=valid_cpf()))
+    service.deactivate(inactive.id)
+    found, total = service.search(None, limit=10, offset=0, active=True)
+    assert total == 1 and found[0].id == active.id
+
+
+def test_search_can_list_only_inactive_patients():
+    service, _, _ = make_service()
+    service.register(make_data(full_name="Ana Ativa", cpf=valid_cpf()))
+    inactive = service.register(make_data(full_name="Bruno Inativo", cpf=valid_cpf()))
+    service.deactivate(inactive.id)
+    found, total = service.search(None, limit=10, offset=0, active=False)
+    assert total == 1 and found[0].id == inactive.id

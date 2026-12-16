@@ -193,3 +193,28 @@ def test_complete_by_another_doctor_is_forbidden():
     )
     with pytest.raises(ForbiddenError):
         w.service.complete(w.actor(w.new_doctor("333333")), appointment.id)
+
+
+def test_list_from_a_date_skips_earlier_appointments():
+    w = World()
+    w.service.schedule(
+        w.data(scheduled_at=datetime(2030, 1, 10, 10, 0, tzinfo=timezone.utc))
+    )
+    later = w.service.schedule(
+        w.data(scheduled_at=datetime(2030, 1, 20, 10, 0, tzinfo=timezone.utc))
+    )
+    items, total = w.service.list(
+        None,
+        None,
+        None,
+        limit=10,
+        offset=0,
+        scheduled_from=datetime(2030, 1, 15, tzinfo=timezone.utc),
+    )
+    assert total == 1 and items[0].id == later.id
+
+
+def test_list_from_a_date_requires_a_timezone():
+    w = World()
+    with pytest.raises(InvalidDataError):
+        w.service.list(None, None, None, limit=10, offset=0, scheduled_from=datetime(2030, 1, 15))

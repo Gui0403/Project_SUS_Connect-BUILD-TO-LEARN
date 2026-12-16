@@ -152,3 +152,21 @@ def test_reactivating_an_active_patient_returns_409(client, receptionist, patien
 def test_reactivating_an_unknown_patient_returns_404(client, receptionist):
     url = f"{PATIENTS}/00000000-0000-0000-0000-000000000000/reactivate"
     assert client.post(url, headers=receptionist.headers).status_code == 404
+
+
+def test_list_can_filter_only_active_patients(client, receptionist, patient):
+    inactive = client.post(PATIENTS, json=patient_payload(), headers=receptionist.headers).json()
+    client.delete(f"{PATIENTS}/{inactive['id']}", headers=receptionist.headers)
+    resp = client.get(f"{PATIENTS}?active=true&limit=100", headers=receptionist.headers)
+    assert resp.status_code == 200
+    ids = {p["id"] for p in resp.json()["items"]}
+    assert patient["id"] in ids and inactive["id"] not in ids
+
+
+def test_list_can_filter_only_inactive_patients(client, receptionist, patient):
+    inactive = client.post(PATIENTS, json=patient_payload(), headers=receptionist.headers).json()
+    client.delete(f"{PATIENTS}/{inactive['id']}", headers=receptionist.headers)
+    resp = client.get(f"{PATIENTS}?active=false&limit=100", headers=receptionist.headers)
+    assert resp.status_code == 200
+    ids = {p["id"] for p in resp.json()["items"]}
+    assert inactive["id"] in ids and patient["id"] not in ids

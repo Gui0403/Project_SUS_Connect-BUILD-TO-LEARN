@@ -114,3 +114,26 @@ def test_completed_appointment_cannot_be_cancelled(client, receptionist, doctor,
     client.post(f"{APPOINTMENTS}/{scheduled_appointment['id']}/complete", headers=doctor.headers)
     resp = client.post(f"{APPOINTMENTS}/{scheduled_appointment['id']}/cancel", headers=receptionist.headers)
     assert resp.status_code == 409
+
+
+def test_list_appointments_from_a_date(client, receptionist, doctor, patient):
+    base = appointment_payload(patient["id"], doctor.doctor_id)
+    early = client.post(
+        APPOINTMENTS, json={**base, "scheduled_at": "2030-01-10T10:00:00Z"}, headers=receptionist.headers
+    ).json()
+    late = client.post(
+        APPOINTMENTS, json={**base, "scheduled_at": "2030-01-20T10:00:00Z"}, headers=receptionist.headers
+    ).json()
+    resp = client.get(
+        f"{APPOINTMENTS}?scheduled_from=2030-01-15T00:00:00Z&limit=100", headers=receptionist.headers
+    )
+    assert resp.status_code == 200
+    ids = {a["id"] for a in resp.json()["items"]}
+    assert late["id"] in ids and early["id"] not in ids
+
+
+def test_list_appointments_from_a_date_without_timezone_returns_422(client, receptionist):
+    resp = client.get(
+        f"{APPOINTMENTS}?scheduled_from=2030-01-15T00:00:00", headers=receptionist.headers
+    )
+    assert resp.status_code == 422

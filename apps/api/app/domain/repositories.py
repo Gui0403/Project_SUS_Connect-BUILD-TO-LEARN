@@ -26,7 +26,7 @@ class PatientRepository(Protocol):
     def save(self, patient: Patient) -> None: ...
 
     def search(
-        self, query: str | None, limit: int, offset: int
+        self, query: str | None, limit: int, offset: int, active: bool | None = None
     ) -> tuple[list[Patient], int]: ...
 
     def count(self, active: bool) -> int: ...
@@ -60,6 +60,7 @@ class AppointmentRepository(Protocol):
         status: AppointmentStatus | None,
         limit: int,
         offset: int,
+        scheduled_from: datetime | None = None,
     ) -> tuple[list[Appointment], int]: ...
 
     def count_by_status(self) -> dict[AppointmentStatus, int]: ...

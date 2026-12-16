@@ -58,6 +58,7 @@ class SqlAlchemyAppointmentRepository:
         status: AppointmentStatus | None,
         limit: int,
         offset: int,
+        scheduled_from: datetime | None = None,
     ) -> tuple[list[Appointment], int]:
         stmt = select(AppointmentModel)
         if patient_id is not None:
@@ -66,6 +67,8 @@ class SqlAlchemyAppointmentRepository:
             stmt = stmt.where(AppointmentModel.doctor_id == doctor_id)
         if status is not None:
             stmt = stmt.where(AppointmentModel.status == status.value)
+        if scheduled_from is not None:
+            stmt = stmt.where(AppointmentModel.scheduled_at >= scheduled_from)
 
         total = self._session.scalar(select(func.count()).select_from(stmt.subquery()))
         rows = self._session.scalars(

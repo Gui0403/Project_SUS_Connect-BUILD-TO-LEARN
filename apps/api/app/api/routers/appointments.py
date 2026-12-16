@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from dataclasses import asdict
 
 from fastapi import APIRouter, Depends
@@ -50,12 +51,15 @@ def list_appointments(
     patient_id: uuid.UUID | None = None,
     doctor_id: uuid.UUID | None = None,
     status: AppointmentStatus | None = None,
+    scheduled_from: datetime | None = None,
     page: PageParams = Depends(),
     user: User = Depends(staff),
     service: AppointmentService = Depends(get_appointment_service),
     audit: RequestAudit = Depends(get_request_audit),
 ):
-    items, total = service.list(patient_id, doctor_id, status, page.limit, page.offset)
+    items, total = service.list(
+        patient_id, doctor_id, status, page.limit, page.offset, scheduled_from=scheduled_from
+    )
     audit.read_many(user, "Appointment", [(a.id, a.patient_id) for a in items])
     return Page[AppointmentOut](
         items=[_out(a) for a in items],

@@ -33,8 +33,10 @@ class InMemoryPatientRepository:
     def save(self, patient: Patient):
         self.items[patient.id] = patient
 
-    def search(self, query, limit, offset):
+    def search(self, query, limit, offset, active=None):
         items = sorted(self.items.values(), key=lambda p: p.full_name)
+        if active is not None:
+            items = [p for p in items if p.active == active]
         if query and query.strip():
             term = query.strip().lower()
             digits = only_digits(query)
@@ -104,8 +106,10 @@ class InMemoryAppointmentRepository:
     def save(self, appointment: Appointment):
         self.items[appointment.id] = appointment
 
-    def list(self, patient_id, doctor_id, status, limit, offset):
+    def list(self, patient_id, doctor_id, status, limit, offset, scheduled_from=None):
         items = sorted(self.items.values(), key=lambda a: (a.scheduled_at, str(a.id)))
+        if scheduled_from is not None:
+            items = [a for a in items if a.scheduled_at >= scheduled_from]
         if patient_id is not None:
             items = [a for a in items if a.patient_id == patient_id]
         if doctor_id is not None:

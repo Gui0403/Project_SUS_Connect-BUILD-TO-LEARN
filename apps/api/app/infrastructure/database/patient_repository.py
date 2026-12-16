@@ -73,8 +73,12 @@ class SqlAlchemyPatientRepository:
         _copy_to_row(row, patient)
         self._session.flush()
 
-    def search(self, query: str | None, limit: int, offset: int) -> tuple[list[Patient], int]:
+    def search(
+        self, query: str | None, limit: int, offset: int, active: bool | None = None
+    ) -> tuple[list[Patient], int]:
         stmt = select(PatientModel)
+        if active is not None:
+            stmt = stmt.where(PatientModel.active == active)
         if query and query.strip():
             term = query.strip()
             conditions = [PatientModel.full_name.ilike(_like(term), escape="\\")]

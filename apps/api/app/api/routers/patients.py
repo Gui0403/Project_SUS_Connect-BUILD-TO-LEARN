@@ -51,12 +51,13 @@ def register_patient(
 @router.get("", response_model=Page[PatientOut])
 def search_patients(
     q: str | None = None,
+    active: bool | None = None,
     page: PageParams = Depends(),
     user: User = Depends(staff),
     service: PatientService = Depends(get_patient_service),
     audit: RequestAudit = Depends(get_request_audit),
 ):
-    patients, total = service.search(q, page.limit, page.offset)
+    patients, total = service.search(q, page.limit, page.offset, active=active)
     audit.read_many(
         user, "Patient", [(p.id, p.id) for p in patients]
     )  # um registro por paciente exposto

@@ -29,9 +29,13 @@ class PatientService:
         return patient
 
     def search(
-        self, query: str | None, limit: int, offset: int
+        self,
+        query: str | None,
+        limit: int,
+        offset: int,
+        active: bool | None = None,
     ) -> tuple[list[Patient], int]:
-        return self._patients.search(query, limit, offset)
+        return self._patients.search(query, limit, offset, active=active)
 
     def update(self, patient_id: uuid.UUID, data: PatientData) -> Patient:
         patient = self.get(patient_id)
