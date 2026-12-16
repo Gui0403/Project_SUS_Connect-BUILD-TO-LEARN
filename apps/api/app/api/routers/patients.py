@@ -93,6 +93,18 @@ def update_patient(
     return _out(patient)
 
 
+@router.post("/{patient_id}/reactivate", response_model=PatientOut)
+def reactivate_patient(
+    patient_id: uuid.UUID,
+    user: User = Depends(receptionist_only),
+    service: PatientService = Depends(get_patient_service),
+    audit: RequestAudit = Depends(get_request_audit),
+):
+    patient = service.reactivate(patient_id)
+    audit.updated(user, "Patient", patient_id, patient_id=patient_id)
+    return _out(patient)
+
+
 @router.delete("/{patient_id}", status_code=204, response_class=Response)
 def deactivate_patient(
     patient_id: uuid.UUID,

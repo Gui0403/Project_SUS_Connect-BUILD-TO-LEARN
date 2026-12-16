@@ -117,3 +117,9 @@ class Patient:
 
     def deactivate(self) -> None:
         self.active = False
+
+    def reactivate(self) -> None:
+        """Desfaz a desativação. O CPF nunca saiu da base, então continua reservado durante todo o período."""
+        if self.active:
+            raise ConflictError("Patient is already active")
+        self.active = True

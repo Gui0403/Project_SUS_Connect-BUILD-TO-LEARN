@@ -123,3 +123,32 @@ def test_cpf_stays_reserved_after_deactivation(client, receptionist, patient):
     client.delete(f"{PATIENTS}/{patient['id']}", headers=receptionist.headers)
     resp = client.post(PATIENTS, json=patient_payload(cpf=patient["cpf"]), headers=receptionist.headers)
     assert resp.status_code == 409
+
+
+def _reactivate_url(patient):
+    return f"{PATIENTS}/{patient['id']}/reactivate"
+
+
+def test_receptionist_reactivates_deactivated_patient(client, receptionist, patient):
+    client.delete(f"{PATIENTS}/{patient['id']}", headers=receptionist.headers)
+    resp = client.post(_reactivate_url(patient), headers=receptionist.headers)
+    assert resp.status_code == 200
+    assert resp.json()["active"] is True
+
+
+def test_doctor_cannot_reactivate_patient(client, receptionist, doctor, patient):
+    client.delete(f"{PATIENTS}/{patient['id']}", headers=receptionist.headers)
+    assert client.post(_reactivate_url(patient), headers=doctor.headers).status_code == 403
+
+
+def test_reactivate_requires_authentication(client, patient):
+    assert client.post(_reactivate_url(patient)).status_code == 401
+
+
+def test_reactivating_an_active_patient_returns_409(client, receptionist, patient):
+    assert client.post(_reactivate_url(patient), headers=receptionist.headers).status_code == 409
+
+
+def test_reactivating_an_unknown_patient_returns_404(client, receptionist):
+    url = f"{PATIENTS}/00000000-0000-0000-0000-000000000000/reactivate"
+    assert client.post(url, headers=receptionist.headers).status_code == 404

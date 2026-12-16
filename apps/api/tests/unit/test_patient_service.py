@@ -110,3 +110,25 @@ def test_search_by_cpf():
     service.register(make_data())
     found, total = service.search(data.cpf, limit=10, offset=0)
     assert total == 1 and found[0].id == patient.id
+
+
+def test_reactivate_makes_a_deactivated_patient_active_again():
+    service, repo, uow = make_service()
+    patient = service.register(make_data())
+    service.deactivate(patient.id)
+    service.reactivate(patient.id)
+    assert repo.get(patient.id).active is True
+    assert uow.commits == 3  # cadastro, desativação, reativação
+
+
+def test_reactivating_an_active_patient_conflicts():
+    service, _, _ = make_service()
+    patient = service.register(make_data())
+    with pytest.raises(ConflictError):
+        service.reactivate(patient.id)
+
+
+def test_reactivating_an_unknown_patient_is_not_found():
+    service, _, _ = make_service()
+    with pytest.raises(NotFoundError):
+        service.reactivate(uuid.uuid4())

@@ -45,3 +45,10 @@ class PatientService:
         patient.deactivate()
         self._patients.save(patient)
         self._uow.commit()
+
+    def reactivate(self, patient_id: uuid.UUID) -> Patient:
+        patient = self.get(patient_id)
+        patient.reactivate()
+        self._patients.save(patient)
+        self._uow.commit()
+        return patient
