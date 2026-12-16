@@ -1,3 +1,4 @@
+import type { AuditAction } from "./audit";
 // Tipos que espelham o que a API devolve. Mantidos à mão e pequenos: a API é a fonte da verdade.
 
 export type Role = "ADMIN" | "DOCTOR" | "RECEPTIONIST";
@@ -128,4 +129,16 @@ export type Prescription = {
   doctor_id: string;
   created_at: string;
   items: PrescriptionItem[];
+};
+
+export type AuditLog = {
+  id: string;
+  actor_id: string | null;
+  actor_role: Role | null;
+  action: AuditAction;
+  resource_type: string;
+  resource_id: string | null;
+  patient_id: string | null;
+  occurred_at: string; // ISO 8601 em UTC
+  ip_address: string | null;
 };

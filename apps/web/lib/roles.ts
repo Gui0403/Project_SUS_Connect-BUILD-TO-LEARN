@@ -19,6 +19,7 @@ export const NAV_ITEMS: NavItem[] = [
     { href: "/", label: "Início", roles: ALL_ROLES },
     { href: "/pacientes", label: "Pacientes", roles: ["DOCTOR", "RECEPTIONIST"] },
     { href: "/atendimentos", label: "Atendimentos", roles: ["DOCTOR", "RECEPTIONIST"] },
+    { href: "/auditoria", label: "Auditoria", roles: ["ADMIN"] },
 ];
 
 export function navFor(role: Role): NavItem[] {
