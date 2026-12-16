@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { USER_PASSWORD_MAX, USER_PASSWORD_MIN, validateUserForm } from "../lib/user-form";
+import { USER_PASSWORD_MAX, USER_PASSWORD_MIN, passwordError, validateUserForm } from "../lib/user-form";
 import { can } from "../lib/permissions";
 
 const DOCTOR_ID = "3f2a6c1e-8b4d-4e2a-9c1f-0a1b2c3d4e5f";
@@ -68,5 +68,21 @@ describe("cadastro de usuário: acesso", () => {
     expect(can("ADMIN", "users.manage")).toBe(true);
     expect(can("DOCTOR", "users.manage")).toBe(false);
     expect(can("RECEPTIONIST", "users.manage")).toBe(false);
+  });
+});
+
+describe("senha: regra compartilhada", () => {
+  it("aceita uma senha válida e diferente do e-mail", () => {
+    expect(passwordError("Temporaria-2030", "pessoa@susconnect.local")).toBeNull();
+  });
+
+  it("explica o mínimo de caracteres", () => {
+    expect(passwordError("curta", "pessoa@susconnect.local")).toBe("A senha precisa ter pelo menos 10 caracteres.");
+  });
+
+  it("recusa a senha igual ao e-mail", () => {
+    expect(passwordError("PESSOA@susconnect.local", "pessoa@susconnect.local")).toBe(
+      "A senha não pode ser igual ao e-mail.",
+    );
   });
 });

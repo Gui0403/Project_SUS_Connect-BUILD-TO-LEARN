@@ -69,6 +69,12 @@ class UserCreate(BaseModel):
     doctor_id: Optional[uuid.UUID] = None
 
 
+class PasswordResetIn(BaseModel):
+    """Só o formato. A política de senha é regra do domínio."""
+
+    password: str
+
+
 class UserOut(BaseModel):
     """Nunca expõe password_hash: o campo simplesmente não existe aqui."""
 

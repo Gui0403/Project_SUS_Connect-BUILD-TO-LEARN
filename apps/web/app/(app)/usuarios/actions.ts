@@ -2,8 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
-import { validateUserForm } from "@/lib/user-form";
+import { passwordError, validateUserForm } from "@/lib/user-form";
 import type { Role } from "@/lib/types";
+import { isUuid } from "@/lib/uuid";
 
 function field(data: FormData, key: string): string {
   return String(data.get(key) ?? "").trim();
@@ -44,4 +45,32 @@ export async function createUserAction(formData: FormData): Promise<void> {
     throw error; // inclusive o redirect de sessão expirada
   }
   redirect(`${errorPath}?criado=1`);
+}
+
+export async function deactivateUserAction(userId: string): Promise<void> {
+  if (!isUuid(userId)) redirect("/usuarios");
+  const path = `/usuarios/${userId}`;
+  try {
+    await apiFetch(`/users/${userId}/deactivate`, { method: "POST" });
+  } catch (error) {
+    if (error instanceof ApiError) fail(path, error.message);
+    throw error;
+  }
+  redirect(`${path}?desativado=1`);
+}
+
+/** A senha não passa por trim. O e-mail vem do formulário só para conferir a regra; a API confere de novo. */
+export async function resetUserPasswordAction(userId: string, formData: FormData): Promise<void> {
+  if (!isUuid(userId)) redirect("/usuarios");
+  const path = `/usuarios/${userId}`;
+  const password = String(formData.get("password") ?? "");
+  const problem = passwordError(password, String(formData.get("email") ?? ""));
+  if (problem) fail(path, problem);
+  try {
+    await apiFetch(`/users/${userId}/reset-password`, { method: "POST", json: { password } });
+  } catch (error) {
+    if (error instanceof ApiError) fail(path, error.message);
+    throw error;
+  }
+  redirect(`${path}?senha_redefinida=1`);
 }

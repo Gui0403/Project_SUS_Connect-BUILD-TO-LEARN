@@ -58,6 +58,13 @@ export default async function ProfissionalDetalhePage({
             <ActiveBadge active={doctor.active} />
           </div>
         </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/profissionais/${doctor.id}/editar`}
+            className="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Editar
+          </Link>
         {doctor.active ? (
           <form action={deactivateDoctorAction.bind(null, doctor.id)}>
             <ConfirmButton
@@ -68,9 +75,11 @@ export default async function ProfissionalDetalhePage({
             />
           </form>
         ) : null}
+        </div>
       </div>
 
       {erro ? <Alert tone="error">{erro}</Alert> : null}
+      {firstParam(searchParams.atualizado) === "1" ? <Alert tone="success">Dados do profissional atualizados.</Alert> : null}
       {criado ? <Alert tone="success">Profissional cadastrado.</Alert> : null}
       {desativado ? <Alert tone="success">Profissional desativado.</Alert> : null}
 

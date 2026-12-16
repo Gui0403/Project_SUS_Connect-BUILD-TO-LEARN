@@ -24,6 +24,21 @@ class DoctorService:
         self._uow.commit()
         return doctor
 
+    def update(self, doctor_id: uuid.UUID, data: DoctorData) -> Doctor:
+        doctor = self.get(doctor_id)
+        # Valida tudo primeiro (422); o registro novo só serve para conferir as regras e não é salvo.
+        fresh = Doctor.register(data)
+        other = self._doctors.find_by_license(fresh.license_number, fresh.license_state)
+        if other is not None and other.id != doctor.id:
+            raise ConflictError("License already registered")
+        doctor.full_name = fresh.full_name
+        doctor.license_number = fresh.license_number
+        doctor.license_state = fresh.license_state
+        doctor.specialty = fresh.specialty
+        self._doctors.save(doctor)
+        self._uow.commit()
+        return doctor
+
     def get(self, doctor_id: uuid.UUID) -> Doctor:
         doctor = self._doctors.get(doctor_id)
         if doctor is None:

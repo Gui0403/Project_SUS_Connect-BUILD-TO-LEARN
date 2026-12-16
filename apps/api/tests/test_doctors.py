@@ -1,3 +1,4 @@
+from tests.factories import doctor_payload
 from uuid import uuid4
 
 from tests.factories import doctor_payload
@@ -61,3 +62,43 @@ def test_admin_deactivates_doctor(client, admin, doctor):
     assert client.delete(f"{DOCTORS}/{doctor.doctor_id}", headers=admin.headers).status_code == 204
     resp = client.get(f"{DOCTORS}/{doctor.doctor_id}", headers=admin.headers)
     assert resp.json()["active"] is False
+
+
+def test_admin_updates_doctor(client, admin):
+    created = client.post(f"{API}/doctors", json=doctor_payload(), headers=admin.headers).json()
+    resp = client.put(
+        f"{API}/doctors/{created['id']}",
+        json=doctor_payload(
+            full_name="Dra. Ana", license_number=created["license_number"], specialty="Pediatria"
+        ),
+        headers=admin.headers,
+    )
+    assert resp.status_code == 200
+    assert resp.json()["specialty"] == "Pediatria"
+
+
+def test_receptionist_cannot_update_doctor(client, admin, receptionist):
+    created = client.post(f"{API}/doctors", json=doctor_payload(), headers=admin.headers).json()
+    resp = client.put(f"{API}/doctors/{created['id']}", json=doctor_payload(), headers=receptionist.headers)
+    assert resp.status_code == 403
+
+
+def test_update_doctor_with_state_in_license_number_returns_422(client, admin):
+    created = client.post(f"{API}/doctors", json=doctor_payload(), headers=admin.headers).json()
+    resp = client.put(
+        f"{API}/doctors/{created['id']}",
+        json=doctor_payload(license_number="123456 / MS"),
+        headers=admin.headers,
+    )
+    assert resp.status_code == 422
+
+
+def test_update_doctor_to_a_license_used_by_another_returns_409(client, admin):
+    first = client.post(f"{API}/doctors", json=doctor_payload(), headers=admin.headers).json()
+    second = client.post(f"{API}/doctors", json=doctor_payload(), headers=admin.headers).json()
+    resp = client.put(
+        f"{API}/doctors/{second['id']}",
+        json=doctor_payload(license_number=first["license_number"]),
+        headers=admin.headers,
+    )
+    assert resp.status_code == 409

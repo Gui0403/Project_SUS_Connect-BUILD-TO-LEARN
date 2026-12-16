@@ -142,3 +142,13 @@ export type AuditLog = {
   occurred_at: string; // ISO 8601 em UTC
   ip_address: string | null;
 };
+
+export type UserAccount = {
+  id: string;
+  email: string;
+  full_name: string;
+  role: Role;
+  doctor_id: string | null;
+  active: boolean;
+  must_change_password: boolean;
+};

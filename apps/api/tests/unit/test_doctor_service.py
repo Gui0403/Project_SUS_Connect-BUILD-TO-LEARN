@@ -62,3 +62,49 @@ def test_deactivate_keeps_the_doctor_retrievable():
     doctor = service.register(make_data())
     service.deactivate(doctor.id)
     assert service.get(doctor.id).active is False
+
+
+def test_register_rejects_a_license_with_state_or_slash():
+    service, _, _ = make_service()
+    with pytest.raises(InvalidDataError):
+        service.register(make_data(license_number="123456 / MS"))
+
+
+def test_update_changes_the_fields_and_commits():
+    service, _, uow = make_service()
+    doctor = service.register(make_data())
+    service.update(doctor.id, make_data(full_name="Dra. Ana", specialty="Pediatria"))
+    updated = service.get(doctor.id)
+    assert updated.full_name == "Dra. Ana" and updated.specialty == "Pediatria"
+    assert uow.commits == 2
+
+
+def test_update_keeping_the_same_license_is_not_a_conflict():
+    service, _, _ = make_service()
+    doctor = service.register(make_data())
+    updated = service.update(doctor.id, make_data(full_name="Outro Nome"))
+    assert updated.license_number == "123456"
+
+
+def test_update_to_a_license_used_by_another_doctor_conflicts():
+    service, _, _ = make_service()
+    service.register(make_data(license_number="111111"))
+    doctor = service.register(make_data(license_number="222222"))
+    with pytest.raises(ConflictError):
+        service.update(doctor.id, make_data(license_number="111111"))
+
+
+def test_invalid_update_does_not_touch_the_doctor():
+    service, _, uow = make_service()
+    doctor = service.register(make_data())
+    commits = uow.commits
+    with pytest.raises(InvalidDataError):
+        service.update(doctor.id, make_data(license_number="123456 / MS"))
+    assert service.get(doctor.id).license_number == "123456"
+    assert uow.commits == commits
+
+
+def test_update_unknown_doctor_is_not_found():
+    service, _, _ = make_service()
+    with pytest.raises(NotFoundError):
+        service.update(uuid.uuid4(), make_data())

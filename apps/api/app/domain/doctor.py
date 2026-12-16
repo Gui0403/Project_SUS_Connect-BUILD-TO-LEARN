@@ -1,5 +1,6 @@
 """Entidade Profissional de saúde. Python puro."""
 
+import re
 import uuid
 from dataclasses import dataclass
 
@@ -36,6 +37,8 @@ class Doctor:
             )
         if len(license_state) != 2 or not license_state.isalpha():
             raise InvalidDataError("License state must have 2 letters")
+        if not re.fullmatch(r"[0-9]+", license_number):
+            raise InvalidDataError("License number must contain only digits")
 
         return cls(
             id=uuid.uuid4(),

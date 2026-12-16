@@ -5,7 +5,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from app.domain.errors import InvalidDataError
+from app.domain.errors import ConflictError, InvalidDataError
 
 MIN_PASSWORD_LENGTH = 10
 MAX_PASSWORD_LENGTH = 128
@@ -108,6 +108,16 @@ class User:
         self.failed_login_attempts = 0
         self.locked_until = None
         self.last_login_at = now
+
+    def deactivate(self) -> None:
+        if not self.active:
+            raise ConflictError("User is already deactivated")
+        self.active = False
+
+    def reset_password(self, new_password_hash: str) -> None:
+        # Senha temporária definida pelo ADMIN: a pessoa precisa trocá-la no próximo acesso.
+        self.password_hash = new_password_hash
+        self.must_change_password = True
 
     def change_password(self, new_password_hash: str) -> None:
         self.password_hash = new_password_hash

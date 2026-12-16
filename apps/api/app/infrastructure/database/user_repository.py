@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -51,6 +51,13 @@ class SqlAlchemyUserRepository:
     def find_by_email(self, email: str) -> User | None:
         row = self._session.scalar(select(UserModel).where(UserModel.email == email))
         return _to_entity(row) if row is not None else None
+
+    def list(self, limit: int, offset: int) -> tuple[list[User], int]:
+        total = self._session.scalar(select(func.count()).select_from(UserModel))
+        rows = self._session.scalars(
+            select(UserModel).order_by(UserModel.email, UserModel.id).limit(limit).offset(offset)
+        ).all()
+        return [_to_entity(r) for r in rows], total
 
     def add(self, user: User) -> None:
         row = UserModel(id=user.id)

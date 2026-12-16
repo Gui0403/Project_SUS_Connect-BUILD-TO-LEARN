@@ -54,6 +54,16 @@ def get_doctor(
     return _out(service.get(doctor_id))
 
 
+@router.put("/{doctor_id}", response_model=DoctorOut)
+def update_doctor(
+    doctor_id: uuid.UUID,
+    body: DoctorIn,
+    _user: User = Depends(admin_only),
+    service: DoctorService = Depends(get_doctor_service),
+):
+    return _out(service.update(doctor_id, DoctorData(**body.model_dump())))
+
+
 @router.delete("/{doctor_id}", status_code=204, response_class=Response)
 def deactivate_doctor(
     doctor_id: uuid.UUID,

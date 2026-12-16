@@ -204,6 +204,10 @@ class InMemoryUserRepository:
     def find_by_email(self, email):
         return next((u for u in self.items.values() if u.email == email), None)
 
+    def list(self, limit, offset):
+        items = sorted(self.items.values(), key=lambda u: u.email)
+        return items[offset : offset + limit], len(items)
+
     def add(self, user: User):
         # imita as restrições de unicidade do banco
         if self.find_by_email(user.email) is not None:

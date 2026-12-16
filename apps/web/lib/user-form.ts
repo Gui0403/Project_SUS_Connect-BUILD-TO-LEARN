@@ -16,6 +16,14 @@ export type UserFormErrors = Partial<Record<keyof UserFormValues, string>>;
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+/** Mensagem do primeiro problema da senha, ou null. Mesma regra da API: 10 a 128 caracteres, diferente do e-mail. */
+export function passwordError(password: string, email: string): string | null {
+  if (password.length < USER_PASSWORD_MIN) return `A senha precisa ter pelo menos ${USER_PASSWORD_MIN} caracteres.`;
+  if (password.length > USER_PASSWORD_MAX) return `A senha pode ter no máximo ${USER_PASSWORD_MAX} caracteres.`;
+  if (password.toLowerCase() === email.trim().toLowerCase()) return "A senha não pode ser igual ao e-mail.";
+  return null;
+}
+
 export function validateUserForm(values: UserFormValues): UserFormErrors {
   const errors: UserFormErrors = {};
   const email = values.email.trim().toLowerCase();
@@ -23,13 +31,8 @@ export function validateUserForm(values: UserFormValues): UserFormErrors {
 
   if (!values.full_name.trim()) errors.full_name = "Informe o nome completo.";
 
-  if (values.password.length < USER_PASSWORD_MIN) {
-    errors.password = `A senha precisa ter pelo menos ${USER_PASSWORD_MIN} caracteres.`;
-  } else if (values.password.length > USER_PASSWORD_MAX) {
-    errors.password = `A senha pode ter no máximo ${USER_PASSWORD_MAX} caracteres.`;
-  } else if (values.password.toLowerCase() === email) {
-    errors.password = "A senha não pode ser igual ao e-mail.";
-  }
+  const passwordProblem = passwordError(values.password, email);
+  if (passwordProblem) errors.password = passwordProblem;
 
   if (!isRole(values.role)) errors.role = "Escolha o perfil.";
 

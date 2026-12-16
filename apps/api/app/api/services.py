@@ -18,6 +18,7 @@ from app.application.patient_service import PatientService
 from app.application.ports import FileStorage
 from app.application.prescription_service import PrescriptionService
 from app.application.vaccine_service import VaccineService
+from app.application.user_admin_service import UserAdminService
 from app.application.user_service import UserService
 from app.domain.user import User
 from app.infrastructure.database.appointment_repository import (
@@ -128,6 +129,15 @@ def get_user_service(db: Session = Depends(get_db)) -> UserService:
     return UserService(
         SqlAlchemyUserRepository(db),
         SqlAlchemyDoctorRepository(db),
+        Argon2PasswordHasher(),
+        SqlAlchemyUnitOfWork(db),
+    )
+
+
+def get_user_admin_service(db: Session = Depends(get_db)) -> UserAdminService:
+    return UserAdminService(
+        SqlAlchemyUserRepository(db),
+        SqlAlchemyRefreshTokenRepository(db),
         Argon2PasswordHasher(),
         SqlAlchemyUnitOfWork(db),
     )
