@@ -15,6 +15,10 @@ services:
   api:
     build: ./apps/api
     env_file: .env
+    environment:
+      # Confia no X-Forwarded-For enviado pelo frontend (BFF). SÓ É SEGURO se a API não ficar exposta
+      # diretamente a clientes: em produção, não publique a porta 8000.
+      - FORWARDED_ALLOW_IPS=*
     ports:
       - "8000:8000"
     volumes:
@@ -27,6 +31,8 @@ services:
   web:
     build: ./apps/web
     env_file: .env
+    environment:
+      - WATCHPACK_POLLING=true
     ports:
       - "3000:3000"
     volumes:

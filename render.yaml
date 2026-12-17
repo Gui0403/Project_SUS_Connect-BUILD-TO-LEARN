@@ -1,0 +1,58 @@
+# Deploy no Render (Blueprint). Crie em: Render Dashboard > New > Blueprint > este repositório.
+# Plano gratuito: os serviços dormem após 15 min sem acesso, os arquivos de exame se perdem a cada
+# reinício (sem disco persistente) e o Postgres gratuito expira em 30 dias. Ver docs/deploy.md.
+databases:
+  - name: sus-connect-db
+    databaseName: sus_connect
+    user: sus
+    plan: free
+    region: virginia
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: sus-connect-api
+    runtime: docker
+    plan: free
+    region: virginia
+    rootDir: apps/api
+    autoDeployTrigger: checksPass # só publica depois que o CI do GitHub passar
+    healthCheckPath: /health
+    # Aplica as migrações e garante o ADMIN (não faz nada se já existir) antes de subir a API.
+    dockerCommand: sh -c "alembic upgrade head && python -m app.cli create-admin && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sus-connect-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_ENV
+        value: production
+      - key: FIRST_ADMIN_EMAIL
+        sync: false
+      - key: FIRST_ADMIN_PASSWORD
+        sync: false
+      - key: EXAM_STORAGE_DIR
+        value: /tmp/exams
+      # A auditoria registra o IP repassado pelo proxy do Render.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+
+  - type: web
+    name: sus-connect-web
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: apps/web
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci && npm run build
+    startCommand: npx next start -H 0.0.0.0 -p $PORT
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # Endereço público da API (serviços gratuitos não recebem tráfego da rede privada).
+      # Ex.: https://sus-connect-api.onrender.com
+      - key: API_INTERNAL_URL
+        sync: false

@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { ActiveBadge } from "@/components/ui/active-badge";
 import { ConfirmButton } from "@/components/ui/confirm-button";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ApiError, apiFetch } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";

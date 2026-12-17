@@ -8,3 +8,7 @@ node_modules/
 .DS_Store
 # Cache do TypeScript (incremental build), gerado a cada build
 *.tsbuildinfo
+# Playwright e arquivos de exame do CI
+playwright-report/
+test-results/
+.exam-files/

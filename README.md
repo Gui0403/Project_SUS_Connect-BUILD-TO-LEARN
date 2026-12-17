@@ -104,6 +104,12 @@ docker compose up -d --build -V web
 
 ### Primeiro acesso
 
+Para desenvolvimento, crie usuários e pacientes fictícios (médica `medica@susconnect.local` e recepção `recepcao@susconnect.local`, senha `Demo-Senha-12345`):
+
+```bash
+docker compose exec api python -m app.cli seed-demo
+```
+
 Crie o administrador (e-mail e senha vêm do `.env`; a troca de senha é obrigatória no primeiro login):
 
 ```bash
@@ -119,8 +125,27 @@ docker compose exec api pytest
 # Web (unitários, tipos e build)
 docker compose exec web npm test
 docker compose exec web npm run typecheck
+docker compose exec web npm run lint
 docker compose exec web npm run build
 ```
+
+### Testes de ponta a ponta (Playwright)
+
+Com a aplicação no ar e os usuários de demonstração criados:
+
+```bash
+docker compose exec api python -m app.cli seed-demo
+cd tests/e2e
+npm ci
+npx playwright install chromium
+npx playwright test
+```
+
+O pipeline do GitHub Actions (`.github/workflows/ci.yml`) roda tudo isso a cada push na `main`: testes da API, lint, tipos, testes e build do frontend, e o E2E.
+
+## Deploy
+
+Render, pelo Blueprint `render.yaml`. Passo a passo e limitações do plano gratuito em [`docs/deploy.md`](docs/deploy.md).
 
 ## Roadmap
 
@@ -131,7 +156,7 @@ docker compose exec web npm run build
 - [x] Dia 5: Refatoração em camadas e AuditLog
 - [x] Dia 6: Frontend (login, painel, pacientes, atendimentos, exames, vacinas, prescrições, administração)
 - [ ] Dia 7: CI/CD e deploy
-  - [ ] Lint configurado (ESLint no frontend)
-  - [ ] Testes de ponta a ponta (Playwright)
-  - [ ] Pipeline no GitHub Actions: testes, lint e build
-  - [ ] Deploy (Render, Railway ou VPS)
+  - [x] Lint configurado (ESLint no frontend)
+  - [x] Testes de ponta a ponta (Playwright)
+  - [ ] Pipeline no GitHub Actions: testes, lint, build e E2E (configurado; falta a primeira execução verde)
+  - [ ] Deploy no Render (Blueprint pronto; falta criar os serviços)

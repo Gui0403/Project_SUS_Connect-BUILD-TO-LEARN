@@ -29,6 +29,8 @@ async function fetchPatients(params: PatientListParams): Promise<Page<Patient>> 
   // e a pessoa é mandada para entrar de novo, em vez de ver um erro de leitura do HTML.
   const response = await fetch(`/api/patients?${search.toString()}`, { cache: "no-store", redirect: "manual" });
   if (response.type === "opaqueredirect" || response.status === 401) {
+    // Navegação completa de propósito: descarta da memória o cache do React Query da sessão que terminou.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/login?reason=expired");
     throw new Error("Sua sessão terminou. Entre novamente.");
   }

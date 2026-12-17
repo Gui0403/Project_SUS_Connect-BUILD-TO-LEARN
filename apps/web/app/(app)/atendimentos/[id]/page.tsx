@@ -4,7 +4,6 @@ import { cancelAppointmentAction, completeAppointmentAction } from "../actions";
 import { StatusBadge } from "@/components/appointments/status-badge";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmButton } from "@/components/ui/confirm-button";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ApiError, apiFetch } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";

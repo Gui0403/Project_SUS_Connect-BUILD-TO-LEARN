@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import type { NavItem } from "@/lib/roles";
 import { NavLink } from "./nav-link";
 
 // No celular a sidebar some; este menu abre pelo topo. Fecha sozinho ao trocar de tela.
 export function MobileNav({ items }: { items: NavItem[] }) {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  // Guarda em qual tela o menu foi aberto: ao trocar de tela ele deixa de valer e o menu fecha.
+  const [openedAt, setOpenedAt] = useState<string | null>(null);
+  const open = openedAt === pathname;
 
   return (
     <div className="md:hidden">
@@ -20,7 +18,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
         type="button"
         aria-expanded={open}
         aria-controls="menu-celular"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpenedAt(open ? null : pathname)}
         className="rounded-md px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
       >
         Menu
