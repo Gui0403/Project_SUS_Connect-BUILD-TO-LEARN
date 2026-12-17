@@ -18,8 +18,9 @@ services:
     rootDir: apps/api
     autoDeployTrigger: checksPass # só publica depois que o CI do GitHub passar
     healthCheckPath: /health
-    # Aplica as migrações e garante o ADMIN (não faz nada se já existir) antes de subir a API.
-    dockerCommand: sh -c "alembic upgrade head && python -m app.cli create-admin && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    # apps/api/start.sh: migrações, ADMIN inicial e servidor. Comando simples, sem aspas: o Render não
+    # interpreta aspas no dockerCommand.
+    dockerCommand: sh start.sh
     envVars:
       - key: DATABASE_URL
         fromDatabase:
