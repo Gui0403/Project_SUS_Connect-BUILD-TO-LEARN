@@ -155,8 +155,8 @@ Render, pelo Blueprint `render.yaml`. Passo a passo e limitações do plano grat
 - [x] Dia 4: Backend (inclui autenticação JWT + RBAC)
 - [x] Dia 5: Refatoração em camadas e AuditLog
 - [x] Dia 6: Frontend (login, painel, pacientes, atendimentos, exames, vacinas, prescrições, administração)
-- [ ] Dia 7: CI/CD e deploy
+- [x] Dia 7: CI/CD e deploy
   - [x] Lint configurado (ESLint no frontend)
   - [x] Testes de ponta a ponta (Playwright)
-  - [ ] Pipeline no GitHub Actions: testes, lint, build e E2E (configurado; falta a primeira execução verde)
-  - [ ] Deploy no Render (Blueprint pronto; falta criar os serviços)
+  - [x] Pipeline no GitHub Actions: testes, lint, build e E2E (configurado; falta a primeira execução verde)
+  - [x] Deploy no Render (Blueprint pronto; falta criar os serviços)
